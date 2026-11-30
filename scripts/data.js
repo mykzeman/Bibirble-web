@@ -76,6 +76,25 @@ function pickIndexFromSeed(seed, length) {
     return Math.floor(random() * length);
 }
 
+// Picks a verse by its name, not its place in the list, so a seed gives the
+// same verse in every Bible version (versions have different verse counts).
+// Each verse gets a score from the seed and its World English Bible reference;
+// the highest wins. Scores are scrambled twice, so seeds 1000 and 1001 (or
+// two days in a row) land on unrelated verses, never the next verse. A version
+// without the winning verse gets its own best one. Must match PickByKey in
+// bibirble's SeededRandom.cpp.
+function pickByKey(seed, candidates) {
+    const mixed = mixSeed(seed);
+    let best = -1, bestScore = -1;
+    for (const i of candidates) {
+        const key = stdKey(bibleData[i]);
+        if (key === null) continue;
+        const score = mixSeed(mixed ^ hashStringToInt(key));
+        if (score > bestScore) { best = i; bestScore = score; }
+    }
+    return best !== -1 ? best : candidates[pickIndexFromSeed(seed, candidates.length)];
+}
+
 // The Daily follows the player's own calendar day (like Wordle), so it
 // resets at their midnight instead of UTC midnight. Players behind UTC used
 // to play "tomorrow's" Daily in the evening and then wait almost a full day.
@@ -171,7 +190,7 @@ export async function initGame(options = { mode: 'daily' }) {
             idx = candidates[pickChristmasDailyPosition(candidates.length, special,
                 today.getFullYear(), today.getDate())];
         } else {
-            idx = candidates[pickIndexFromSeed(seedVal, candidates.length)];
+            idx = pickByKey(seedVal, candidates);
         }
         const verse = bibleData[idx];
         
@@ -223,6 +242,13 @@ function updateReveal(verse, stage) {
        answer.id="answer";
        answer.textContent = `- ${bookName(verse.book)} ${verse.chapter}:${verse.verse}`;
     }
+}
+
+// Today's solved verse, saved so a finished Daily can show it again.
+export function getAnswer(idx, version) {
+    const verse = bibleData[idx];
+    if (!verse) return null;
+    return { text: verse.text, reference: `${bookName(verse.book)} ${verse.chapter}:${verse.verse}`, version };
 }
 
 export function submitFromData(stage, idx, options = {}) {
