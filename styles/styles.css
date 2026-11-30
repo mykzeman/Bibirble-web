@@ -10,6 +10,18 @@
     src: url(../fonts/material-symbols-rounded.woff2) format('woff2');
 }
 
+/* Clue colours for the guess boxes, number keys, share grid and colour
+   guide. Brown: right. Tan: close (same area, or a digit in the wrong
+   place). Black: wrong. Match Theme::ClueColour in bibirble's Theme.h. */
+:root {
+    --clue-right: #7a4b26;
+    --clue-right-text: #ffffff;
+    --clue-close: #d2b48c;
+    --clue-close-text: #2b1d0e;
+    --clue-wrong: #1c1c1c;
+    --clue-wrong-text: #ffffff;
+}
+
 /* Global Reset and Base Styles */
 * {
     box-sizing: border-box;
@@ -209,21 +221,45 @@ body {
     box-shadow: 0 2px 0 rgba(0,0,0,0.1);
 }
 
+/* Clue colours: set by submit.js as data-clue on the book list and digit
+   boxes, and used by the colour guide's sample squares. */
+[data-clue="right"] {
+    background-color: var(--clue-right);
+    color: var(--clue-right-text);
+    border-color: var(--clue-right);
+}
+[data-clue="close"] {
+    background-color: var(--clue-close);
+    color: var(--clue-close-text);
+    border-color: var(--clue-close);
+}
+[data-clue="wrong"] {
+    background-color: var(--clue-wrong);
+    color: var(--clue-wrong-text);
+    border-color: var(--clue-wrong);
+}
+/* Played rows stay at full colour; only rows still to come are faded.
+   Browsers also dim a disabled book list, which turned black into grey. */
+.game-row.disabled:has([data-clue]),
+.choice[data-clue]:disabled {
+    opacity: 1;
+}
+
 /* Number keys show each digit's best clue so far (game.js updateKeypadColours) */
-.keypad .button.key-green,
-.christmas .keypad .button.key-green {
-    background-color: green;
-    color: white;
+.keypad .button.key-right,
+.christmas .keypad .button.key-right {
+    background-color: var(--clue-right);
+    color: var(--clue-right-text);
 }
-.keypad .button.key-yellow,
-.christmas .keypad .button.key-yellow {
-    background-color: yellow;
-    color: black;
+.keypad .button.key-close,
+.christmas .keypad .button.key-close {
+    background-color: var(--clue-close);
+    color: var(--clue-close-text);
 }
-.keypad .button.key-gray,
-.christmas .keypad .button.key-gray {
-    background-color: gray;
-    color: black;
+.keypad .button.key-wrong,
+.christmas .keypad .button.key-wrong {
+    background-color: var(--clue-wrong);
+    color: var(--clue-wrong-text);
 }
 
 /* Enter (submit) key: lighter so it stands out from the digit keys */
@@ -438,7 +474,7 @@ body {
 .switch input:checked + .slider:before {
     transform: translateX(22px);
 }
-/* Game toolbar: back button and book areas reference */
+/* Game toolbar: book areas reference and the colour guide button */
 .game-toolbar {
     width: 92%;
     display: flex;
@@ -471,8 +507,9 @@ body {
     line-height: 1.4;
 }
 
-/* Hard mode guide (first hard mode game) */
-.hard-mode-intro {
+/* Pop-up guides: the colour guide (first game) and hard mode guide (first
+   hard mode game) */
+.intro-dialog {
     width: min(92vw, 420px);
     border: none;
     border-radius: 16px;
@@ -481,25 +518,78 @@ body {
     color: #333;
     box-shadow: 0 8px 24px rgba(0,0,0,0.2);
 }
-.hard-mode-intro::backdrop {
+.intro-dialog::backdrop {
     background: rgba(0,0,0,0.4);
 }
-.hard-mode-intro h2 {
+.intro-dialog h2 {
     margin: 0 0 8px;
     font-size: 1.15rem;
     text-align: center;
 }
-.hard-mode-intro ul {
+.intro-dialog ul {
     margin: 0 0 14px;
     padding-left: 20px;
     line-height: 1.4;
 }
-.hard-mode-intro li {
+.intro-dialog li {
     margin: 6px 0;
 }
-.hard-mode-intro .mode-button {
+.intro-dialog p {
+    margin: 8px 0;
+    line-height: 1.4;
+}
+.intro-dialog .mode-button {
     display: block;
     margin: 0 auto;
+}
+
+/* Colour key: a sample square beside each colour's meaning */
+.intro-dialog ul.colour-key,
+.colour-key {
+    list-style: none;
+    margin: 8px 0;
+    padding: 0;
+    line-height: 1.4;
+}
+.colour-key li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 8px 0;
+}
+.clue-swatch {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid #888;
+}
+
+/* Colour guide's example guess, drawn like a game row */
+.colour-example {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    margin: 8px 0;
+}
+.colour-example span[data-clue] {
+    width: 34px;
+    height: 34px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+.colour-example .example-book {
+    width: auto;
+    min-width: 80px;
+    padding: 0 10px;
+    font-size: 16px;
+}
+.colour-example .static-text-sep {
+    margin: 0;
 }
 
 /* Icons inside buttons and headings */
@@ -890,4 +980,14 @@ select {
     .christmas .snow {
         display: none;
     }
+}
+
+/* Colour guide button: on the right of the game toolbar, as tall as the
+   book areas bar */
+.game-toolbar .colour-help {
+    margin-left: auto;
+    padding: 3px;
+}
+.game-toolbar .colour-help .icon {
+    font-size: 30px;
 }

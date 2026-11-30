@@ -1,10 +1,11 @@
 import { getLocalDateKey } from "./data.js";
 
+// Share grid squares for each clue. There's no tan square emoji, so close
+// clues use the yellow one, the nearest match.
 const EMOJI = {
-    "green": "🟩",
-    "yellow": "🟨",
-    "gray": "⬛",
-    "grey": "⬛"
+    "right": "🟫",
+    "close": "🟨",
+    "wrong": "⬛"
 };
 
 // Builds the spoiler-free share text from the colored rows.
@@ -13,12 +14,12 @@ export function buildShareText(info = {}) {
     const lines = [];
     document.querySelectorAll(".game-row").forEach(row => {
         const cells = Array.from(row.querySelectorAll("select, .text-ctrl"));
-        const emojis = cells.map(cell => EMOJI[cell.style.backgroundColor]);
+        const emojis = cells.map(cell => EMOJI[cell.dataset.clue]);
         // Skip rows that were never submitted
         if (emojis.length && emojis.every(Boolean)) lines.push(emojis.join(""));
     });
 
-    const solved = lines[lines.length - 1] === EMOJI.green.repeat(5);
+    const solved = lines[lines.length - 1] === EMOJI.right.repeat(5);
     const score = `${solved ? lines.length : "X"}/7${info.hardMode ? "*" : ""}`;
     const label = (info.mode === "daily"
         ? `Daily ${getLocalDateKey()}`

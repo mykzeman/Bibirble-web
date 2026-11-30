@@ -148,10 +148,10 @@
             <details class="menu-info-card help-card" open>
                 <summary><span class="icon" aria-hidden="true">help</span> How to Play</summary>
                 <p>Guess the verse by picking the book, then typing the chapter:verse digits on the keypad. Tap <span class="icon" aria-hidden="true">keyboard_return</span> to submit.</p>
-                <ul class="help-list">
-                    <li><strong>Green:</strong> right book, or right digit in the right place.</li>
-                    <li><strong>Yellow:</strong> a book in the same area, or a digit in the wrong place.</li>
-                    <li><strong>Gray:</strong> wrong book area, or a digit not in the answer.</li>
+                <ul class="colour-key">
+                    <li><span class="clue-swatch" data-clue="right"></span><span><strong>Brown:</strong> right book, or right digit in the right place.</span></li>
+                    <li><span class="clue-swatch" data-clue="close"></span><span><strong>Tan:</strong> a book in the same area, or a digit in the wrong place.</span></li>
+                    <li><span class="clue-swatch" data-clue="wrong"></span><span><strong>Black:</strong> wrong book area, or a digit not in the answer.</span></li>
                 </ul>
                 <p>Daily challenges refresh at midnight your time and must be finished once started. Random games can be replayed by seed. Turn on "Useful verses only" to skip genealogies and lists.</p>
             </details>
@@ -159,8 +159,8 @@
                 <summary><span class="icon" aria-hidden="true">fitness_center</span> Hard Mode</summary>
                 <ul class="help-list">
                     <li>Only real Bible verses can be guessed.</li>
-                    <li>Keep green digits in place and reuse yellow digits.</li>
-                    <li>Keep a green book. A yellow book means the <strong>same author</strong> (like Moses or Paul), not the same area.</li>
+                    <li>Keep brown digits in place and reuse tan digits.</li>
+                    <li>Keep a brown book. A tan book means the <strong>same author</strong> (like Moses or Paul), not the same area.</li>
                     <li>No book areas list, and no Main Menu button until the game ends. Book hints still work if you turn them on.</li>
                 </ul>
             </details>
@@ -177,6 +177,8 @@
                 <summary><span class="icon" aria-hidden="true">new_releases</span> What's New <span class="whats-new-hint">tap to show</span></summary>
                 <!-- Keep each feature to at most two lines on a phone screen. See CLAUDE.md. -->
                 <ul class="whats-new-list">
+                    <li><strong>New colours:</strong> brown, tan and black squares.</li>
+                    <li><strong>Colour guide:</strong> pops up to show what they mean.</li>
                     <li><strong>Bible versions:</strong> 32 Bibles to pick from!</li>
                     <li><strong>New areas:</strong> Prophet Alternatives, Maccabees.</li>
                     <li><strong>Key colours:</strong> keypad shows digit clues.</li>
@@ -190,7 +192,7 @@
                     <li><strong>Daily reset:</strong> new verse at your midnight.</li>
                     <li><strong>Help in Settings:</strong> how to play and updates.</li>
                     <li><strong>Daily lock:</strong> phone back can't skip it.</li>
-                    <li><strong>Hard mode:</strong> yellow = same author.</li>
+                    <li><strong>Hard mode:</strong> tan = same author.</li>
                     <li><strong>Enter key:</strong> submit from the keypad.</li>
                     <li><strong>Icons:</strong> fresh new button icons.</li>
                     <li><strong>Menu button:</strong> now above the title.</li>
@@ -201,7 +203,7 @@
                     <li><strong>Book list:</strong> only books in your verse pool.</li>
                     <li><strong>Hard mode guide:</strong> rules pop up on your first game.</li>
                     <li><strong>Back button:</strong> leave Random games anytime.</li>
-                    <li><strong>Book areas:</strong> see what yellow books mean.</li>
+                    <li><strong>Book areas:</strong> see what tan books mean.</li>
                     <li><strong>Sharing:</strong> fixed on phones, no spoilers.</li>
                     <li><strong>R18 mode:</strong> 18+ can allow mature verses.</li>
                     <li><strong>Book hints:</strong> book list fits your clues.</li>
@@ -213,16 +215,38 @@
             </details>
         </div>
 
+        <!-- Colour guide: shown on the first game (game.js showIntrosOnce), and from the help button in the game -->
+        <dialog id="colour-guide" class="intro-dialog">
+            <h2><span class="icon" aria-hidden="true">help</span> What the colours mean</h2>
+            <p>After each guess, the book and every digit change colour:</p>
+            <ul class="colour-key">
+                <li><span class="clue-swatch" data-clue="right"></span><span><strong>Brown:</strong> right book, or right digit in the right place.</span></li>
+                <li><span class="clue-swatch" data-clue="close"></span><span><strong>Tan:</strong> a book in the same area, or a digit in the wrong place.</span></li>
+                <li><span class="clue-swatch" data-clue="wrong"></span><span><strong>Black:</strong> wrong book area, or a digit not in the answer.</span></li>
+            </ul>
+            <p>Example: the answer is John 3:16 and you guess Luke 23:06.</p>
+            <div class="colour-example" aria-hidden="true">
+                <span class="example-book" data-clue="close">Luke</span>
+                <span data-clue="wrong">2</span>
+                <span data-clue="right">3</span>
+                <span class="static-text-sep">:</span>
+                <span data-clue="close">0</span>
+                <span data-clue="right">6</span>
+            </div>
+            <p>Luke is tan: it's a Gospel, like John. 3 and 6 are brown, 0 is tan (wrong place) and 2 is black. The number keys change colour too.</p>
+            <button class="mode-button intro-ok"><span class="icon" aria-hidden="true">check</span> Got it!</button>
+        </dialog>
+
         <!-- Hard mode guide: shown the first time a player starts a hard mode game -->
-        <dialog id="hard-mode-intro" class="hard-mode-intro">
+        <dialog id="hard-mode-intro" class="intro-dialog">
             <h2><span class="icon" aria-hidden="true">fitness_center</span> Welcome to Hard Mode!</h2>
             <ul>
                 <li>Only real Bible verses can be guessed.</li>
-                <li>Keep green digits in place and reuse yellow digits.</li>
-                <li>Keep a green book. A yellow book means the answer has the <strong>same author</strong> (like Moses or Paul), not the same area.</li>
+                <li>Keep brown digits in place and reuse tan digits.</li>
+                <li>Keep a brown book. A tan book means the answer has the <strong>same author</strong> (like Moses or Paul), not the same area.</li>
                 <li>No book areas list, and no Main Menu button until the game ends. Book hints still work if you turn them on.</li>
             </ul>
-            <button id="hard-mode-intro-ok" class="mode-button"><span class="icon" aria-hidden="true">check</span> Got it!</button>
+            <button id="hard-mode-intro-ok" class="mode-button intro-ok"><span class="icon" aria-hidden="true">check</span> Got it!</button>
         </dialog>
 
         <!-- Reveal Panel -->
@@ -234,13 +258,14 @@
 
         <!-- Scrollable Game Area -->
         <div class="game-scroll-area hidden">
-            <!-- Game toolbar: book areas reference (not in hard mode) -->
+            <!-- Game toolbar: book areas reference (not in hard mode) and the colour guide -->
             <div class="game-toolbar">
                 <details id="areas-ref" class="areas-ref hidden">
                     <summary><span class="icon" aria-hidden="true">menu_book</span> Book areas</summary>
-                    <p class="areas-help">A yellow book means the answer is in the same area.</p>
+                    <p class="areas-help">A tan book means the answer is in the same area.</p>
                     <ul id="areas-list" class="areas-list"></ul>
                 </details>
+                <button id="btn-colour-help" class="icon-button colour-help" aria-label="What the colours mean" title="What the colours mean"><span class="icon" aria-hidden="true">help</span></button>
             </div>
             <!-- Game Rows (Loop 0 to 6) -->
             

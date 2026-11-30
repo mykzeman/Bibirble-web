@@ -52,11 +52,13 @@ It opens full screen with its own icon and keeps working offline after the first
 
 Color meanings (applies to both the book and the numeric digits):
 
-- **Grey** — the book is NOT correct or the digit is NOT in the verse.
-- **Yellow** — the book is NOT correct but is in the same area (see areas below; in hard mode, the same author), or the digit is in the verse but NOT in the right place.
-- **Green** — the book is CORRECT or the digit is CORRECT and in the right place.
+- **Black** — the book is NOT correct or the digit is NOT in the verse.
+- **Tan** — the book is NOT correct but is in the same area (see areas below; in hard mode, the same author), or the digit is in the verse but NOT in the right place.
+- **Brown** — the book is CORRECT or the digit is CORRECT and in the right place.
 
-**Bible versions:** pick from 32 public-domain Bibles in Settings, like the World English Bible, King James Version, Douay-Rheims, Young's Literal Translation and the Septuagint. Only the picked version downloads. Bibles with the Deuterocanon/Apocrypha sort those books into Poetry & Wisdom (Wisdom, Sirach...), Small Stories (Tobit, Judith, Greek Esther), History (1 Esdras) and two new areas: **Prophet Alternatives** (Baruch, Letter of Jeremiah, Greek Daniel, Song of the Three, Susanna, Bel and the Dragon, 2 Esdras) and **Maccabees** (1-4 Maccabees). Some Bibles number most Psalms one lower (Psalm 23 is their Psalm 22). The number keys light up green, yellow or gray as you find each digit.
+A colour guide pops up on your first game. The **?** button in the game opens it again.
+
+**Bible versions:** pick from 32 public-domain Bibles in Settings, like the World English Bible, King James Version, Douay-Rheims, Young's Literal Translation and the Septuagint. Only the picked version downloads. Bibles with the Deuterocanon/Apocrypha sort those books into Poetry & Wisdom (Wisdom, Sirach...), Small Stories (Tobit, Judith, Greek Esther), History (1 Esdras) and two new areas: **Prophet Alternatives** (Baruch, Letter of Jeremiah, Greek Daniel, Song of the Three, Susanna, Bel and the Dragon, 2 Esdras) and **Maccabees** (1-4 Maccabees). Some Bibles number most Psalms one lower (Psalm 23 is their Psalm 22). The number keys light up brown, tan or black as you find each digit.
 
 **Christmas month:** all through December the app gets a festive look, every Daily is a Christmas verse (Christmas Day is always Luke 2:11), and Random games use Christmas verses too while the "Christmas verses" switch in Settings is on.
 
