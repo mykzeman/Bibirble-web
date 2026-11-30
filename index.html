@@ -3,9 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Bibirble</title>
+    <title>Bibirble: Daily Bible Verse Guessing Game</title>
     <meta name="theme-color" content="#ebe69d">
-    <meta name="description" content="Guess the Bible verse, Wordle-style.">
+    <meta name="description" content="Guess the Bible verse from its first words! A free daily Bible game: pick the book, chapter and verse in 7 tries. 32 Bible versions. Works offline.">
+
+    <!-- Search and sharing: how Bibirble shows up on Google and in shared links -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Bibirble">
+    <meta property="og:url" content="https://bibirble.app/">
+    <meta property="og:title" content="Bibirble: Daily Bible Verse Guessing Game">
+    <meta property="og:description" content="Guess the Bible verse from its first words! A free daily Bible game: pick the book, chapter and verse in 7 tries.">
+    <meta property="og:image" content="https://bibirble.app/icons/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Bibirble: guess the Bible verse from its first words">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Bibirble: Daily Bible Verse Guessing Game">
+    <meta name="twitter:description" content="Guess the Bible verse from its first words! A free daily Bible game: pick the book, chapter and verse in 7 tries.">
+    <meta name="twitter:image" content="https://bibirble.app/icons/og-image.png">
+    <script type="application/ld+json">
+    [
+        {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "name": "Bibirble",
+            "url": "https://bibirble.app/"
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "VideoGame",
+            "name": "Bibirble",
+            "url": "https://bibirble.app/",
+            "description": "A free daily Bible verse guessing game. Read the first words of a verse, then guess its book, chapter and verse in 7 tries. 32 public-domain Bible versions, hard mode, and it works offline.",
+            "image": "https://bibirble.app/icons/og-image.png",
+            "genre": ["Puzzle", "Trivia", "Bible"],
+            "gamePlatform": "Web browser",
+            "applicationCategory": "GameApplication",
+            "operatingSystem": "Any",
+            "inLanguage": "en",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        }
+    ]
+    </script>
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -65,7 +105,7 @@
         <span id="version-tag" class="version-tag" title="World English Bible" aria-label="Bible version: World English Bible">WEB</span>
 
         <!-- Header -->
-        <div class="header-text">Bibirble</div>
+        <h1 class="header-text">Bibirble</h1>
         <!-- Start Screen: choose mode to begin -->
         <div id="start-screen" class="start-screen">
             <!-- GitHub Pages copy only (game.js): this version will be deprecated -->
@@ -75,6 +115,7 @@
             </div>
             <!-- December only: filled in by game.js -->
             <div id="christmas-banner" class="christmas-banner hidden"></div>
+            <p class="menu-intro">Guess the Bible verse from its first words: pick the book, then the chapter and verse, in 7 tries. A new Daily verse every day!</p>
             <div class="start-headline">Choose a mode to begin</div>
             <div class="start-actions">
                 <button id="start-daily" class="mode-button"><span class="icon" aria-hidden="true">calendar_today</span> Start Daily</button>

@@ -1,6 +1,6 @@
 # Bibirble (Web Version)
 
-Bibirble is a Wordle-like game where you guess a Bible verse. This is the original web version of the game. There is a C++ version in development: [Bibirble (C++ Version)](https://github.com/mykzeman/bibirble). Play it at [bibirble.app](https://bibirble.app) (on Cloudflare). The GitHub Pages copy will be deprecated: its menu says so and points players to bibirble.app. This web build is also playable on itch.io: [Bibirble (Web Version) on Itch.io](https://mykzeman.itch.io/bibirble).
+Bibirble is a daily guessing game where you guess a Bible verse from its first words. This is the original web version of the game. There is a C++ version in development: [Bibirble (C++ Version)](https://github.com/mykzeman/bibirble). Play it at [bibirble.app](https://bibirble.app) (on Cloudflare). The GitHub Pages copy will be deprecated: its menu says so and points players to bibirble.app. This web build is also playable on itch.io: [Bibirble (Web Version) on Itch.io](https://mykzeman.itch.io/bibirble).
 
 ## Quick Start
 
@@ -26,11 +26,14 @@ It opens full screen with its own icon and keeps working offline after the first
 
 ## Project Structure
 
-- `index.html` — main entry page
+- `index.html` — main entry page (its `<head>` also holds the search and sharing info: description, share image, structured data)
 - `manifest.webmanifest` — app name, icons and colors for installing
+- `robots.txt` and `sitemap.xml` — help search engines find bibirble.app
+- `wrangler.jsonc` — Cloudflare settings: `master` deploys to bibirble.app, other branches get a preview
+- `.assetsignore` — files kept off bibirble.app (git and tool files)
 - `sw.js` — service worker for offline play
 - `fonts/` — Google Material Symbols icon font (only the icons the app uses, so it works offline)
-- `icons/` — app icons
+- `icons/` — app icons, and `og-image.png`, the picture shown when someone shares a link
 - `styles/` — CSS (styles.css)
 - `scripts/` — JavaScript files and data
 	- `answer.js`

@@ -1,0 +1,5 @@
+# Bibirble: every page may be crawled.
+User-agent: *
+Allow: /
+
+Sitemap: https://bibirble.app/sitemap.xml

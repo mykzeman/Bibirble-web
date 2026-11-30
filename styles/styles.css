@@ -694,6 +694,15 @@ h2 .icon {
 .next-daily {
     text-align: center;
 }
+/* What Bibirble is, in one line, for new players (and search engines) */
+.menu-intro {
+    margin: 0;
+    max-width: 440px;
+    padding: 0 10px;
+    text-align: center;
+    line-height: 1.4;
+    color: #4a3a22;
+}
 .menu-hint {
     margin: 0;
     font-size: 0.85rem;

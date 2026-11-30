@@ -1,7 +1,7 @@
 {
   "name": "Bibirble",
   "short_name": "Bibirble",
-  "description": "Guess the Bible verse, Wordle-style.",
+  "description": "Guess the Bible verse from its first words: a free daily Bible game.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

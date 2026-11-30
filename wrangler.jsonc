@@ -1,0 +1,20 @@
+// Cloudflare Workers settings for bibirble.app. Workers Builds deploys master
+// with `npx wrangler deploy` and every other branch with `npx wrangler preview`.
+// These are the settings Wrangler picked by itself before this file existed,
+// plus the "previews" block that `wrangler preview` needs.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bibirble-web",
+  "compatibility_date": "2026-11-27",
+  "observability": {
+    "enabled": true
+  },
+  // The whole folder is the site: index.html, scripts, styles, icons...
+  // .assetsignore keeps the files players don't need off it.
+  "assets": {
+    "directory": "."
+  },
+  // Branch and pull request previews. Nothing differs from production: the
+  // game has no bindings, variables or secrets.
+  "previews": {}
+}
