@@ -10,6 +10,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Bibirble">
+    <!-- Bibirble's home is bibirble.app; the GitHub Pages copy points search engines there -->
+    <link rel="canonical" href="https://bibirble.app/">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -59,11 +61,18 @@
             <button id="btn-back-menu" class="icon-button" aria-label="Main Menu" title="Main Menu"><span class="icon" aria-hidden="true">home</span></button>
         </div>
 
+        <!-- Bible version short name (like WEB), top right; game.js fills it in -->
+        <span id="version-tag" class="version-tag" title="World English Bible" aria-label="Bible version: World English Bible">WEB</span>
+
         <!-- Header -->
         <div class="header-text">Bibirble</div>
-        <p id="subtitle">World English Bible</p>
         <!-- Start Screen: choose mode to begin -->
         <div id="start-screen" class="start-screen">
+            <!-- GitHub Pages copy only (game.js): this version will be deprecated -->
+            <div id="deprecated-banner" class="deprecated-banner hidden" role="note">
+                📢 <strong>Bibirble is moving!</strong> This GitHub Pages version will be deprecated soon.
+                Play at <a href="https://bibirble.app">bibirble.app</a> instead. Your settings stay here, so set them again there.
+            </div>
             <!-- December only: filled in by game.js -->
             <div id="christmas-banner" class="christmas-banner hidden"></div>
             <div class="start-headline">Choose a mode to begin</div>
@@ -177,6 +186,7 @@
                 <summary><span class="icon" aria-hidden="true">new_releases</span> What's New <span class="whats-new-hint">tap to show</span></summary>
                 <!-- Keep each feature to at most two lines on a phone screen. See CLAUDE.md. -->
                 <ul class="whats-new-list">
+                    <li><strong>Version tag:</strong> your Bible, top right.</li>
                     <li><strong>New colours:</strong> brown, tan and black squares.</li>
                     <li><strong>Colour guide:</strong> pops up to show what they mean.</li>
                     <li><strong>Bible versions:</strong> 32 Bibles to pick from!</li>

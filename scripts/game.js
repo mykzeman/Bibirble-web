@@ -80,6 +80,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const hintsSwitch = document.getElementById('book-hints');
     const christmasSwitch = document.getElementById('christmas-verses');
 
+    // The GitHub Pages copy will be deprecated: its menu says so and points to
+    // bibirble.app. The Cloudflare site (bibirble.app) never shows this.
+    if (location.hostname.endsWith('.github.io')) {
+        const deprecated = document.getElementById('deprecated-banner');
+        if (deprecated) deprecated.classList.remove('hidden');
+    }
+
     // December: festive banner on the menu and the Christmas verses switch.
     // (The festive look itself is switched on in index.html.)
     if (isChristmasSeason()) {
@@ -147,10 +154,14 @@ document.addEventListener('DOMContentLoaded', () => {
     let settingsReturnTo = 'menu';
 
     // Bible version: remembered on this device, used from the next game on.
+    // Its short name (like WEB) shows in the top right corner.
     const versionSelect = document.getElementById('bible-version');
-    const subtitle = document.getElementById('subtitle');
+    const versionTag = document.getElementById('version-tag');
     function showVersion(version) {
-        if (subtitle) subtitle.textContent = version.name;
+        if (!versionTag) return;
+        versionTag.textContent = version.short;
+        versionTag.title = version.name;
+        versionTag.setAttribute('aria-label', `Bible version: ${version.name}`);
     }
     if (versionSelect) {
         VERSIONS.forEach(v => {

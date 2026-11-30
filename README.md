@@ -1,6 +1,6 @@
 # Bibirble (Web Version)
 
-Bibirble is a Wordle-like game where you guess a Bible verse. This is the original web version of the game. There is a C++ version in development: [Bibirble (C++ Version)](https://github.com/mykzeman/bibirble). This web build is also playable on itch.io: [Bibirble (Web Version) on Itch.io](https://mykzeman.itch.io/bibirble).
+Bibirble is a Wordle-like game where you guess a Bible verse. This is the original web version of the game. There is a C++ version in development: [Bibirble (C++ Version)](https://github.com/mykzeman/bibirble). Play it at [bibirble.app](https://bibirble.app) (on Cloudflare). The GitHub Pages copy will be deprecated: its menu says so and points players to bibirble.app. This web build is also playable on itch.io: [Bibirble (Web Version) on Itch.io](https://mykzeman.itch.io/bibirble).
 
 ## Quick Start
 
