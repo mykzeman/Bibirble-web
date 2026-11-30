@@ -1,4 +1,4 @@
-import { initGame, submitFromData, getLocalDateKey } from "./data.js";
+import { initGame, submitFromData, getLocalDateKey, getAnswer } from "./data.js";
 import { share } from "./answer.js";
 import { AREAS, AREA_NAMES, bookName } from "./books.js";
 import { isChristmasSeason } from "./christmas.js";
@@ -50,7 +50,21 @@ function lockGameForToday() {
     const submit = document.getElementById('submit');
 
     if (revealPanel) {
-        revealPanel.innerText = "You already played today! Come back tomorrow 🙌";
+        // Show today's solved verse (saved when the Daily was finished).
+        let answer = null;
+        try {
+            answer = JSON.parse(localStorage.getItem('dailyAnswer'));
+        } catch (e) { /* storage blocked or old data: just show the message */ }
+        if (answer && answer.date === getTodayKey() && answer.text) {
+            revealPanel.innerText = answer.text;
+            const ref = revealPanel.appendChild(document.createElement('p'));
+            ref.id = 'answer';
+            ref.textContent = `- ${answer.reference}` + (answer.version ? ` (${answer.version})` : '');
+            const note = revealPanel.appendChild(document.createElement('p'));
+            note.textContent = "You already played today! Come back tomorrow 🙌";
+        } else {
+            revealPanel.innerText = "You already played today! Come back tomorrow 🙌";
+        }
     }
 
     document.querySelectorAll('.game-row').forEach(row => {
@@ -506,6 +520,8 @@ export function FinalSubmit() {
     if (stage === -1) {
         if (currentMode === 'daily') {
             localStorage.setItem('lastPlayedDaily', today);
+            const answer = getAnswer(targetIndex, currentVersion.short);
+            if (answer) localStorage.setItem('dailyAnswer', JSON.stringify({ date: today, ...answer }));
         }
         gameOver = true;
         setKeypadGameOver(true);
