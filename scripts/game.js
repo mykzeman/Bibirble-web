@@ -80,6 +80,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const hintsSwitch = document.getElementById('book-hints');
     const christmasSwitch = document.getElementById('christmas-verses');
 
+    // The GitHub Pages copy will be deprecated: its menu says so and points to
+    // bibirble.app. The Cloudflare site (bibirble.app) never shows this.
+    if (location.hostname.endsWith('.github.io')) {
+        const deprecated = document.getElementById('deprecated-banner');
+        if (deprecated) deprecated.classList.remove('hidden');
+    }
+
     // December: festive banner on the menu and the Christmas verses switch.
     // (The festive look itself is switched on in index.html.)
     if (isChristmasSeason()) {
@@ -147,10 +154,14 @@ document.addEventListener('DOMContentLoaded', () => {
     let settingsReturnTo = 'menu';
 
     // Bible version: remembered on this device, used from the next game on.
+    // Its short name (like WEB) shows in the top right corner.
     const versionSelect = document.getElementById('bible-version');
-    const subtitle = document.getElementById('subtitle');
+    const versionTag = document.getElementById('version-tag');
     function showVersion(version) {
-        if (subtitle) subtitle.textContent = version.name;
+        if (!versionTag) return;
+        versionTag.textContent = version.short;
+        versionTag.title = version.name;
+        versionTag.setAttribute('aria-label', `Bible version: ${version.name}`);
     }
     if (versionSelect) {
         VERSIONS.forEach(v => {
@@ -166,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     showVersion(getSavedVersion());
 
-    // Book areas reference (what a yellow book clue means outside hard mode),
+    // Book areas reference (what a tan book clue means outside hard mode),
     // listing only the books this game's Bible version has.
     const areasList = document.getElementById('areas-list');
     function fillAreasList(gameBooks) {
@@ -353,21 +364,50 @@ document.addEventListener('DOMContentLoaded', () => {
             currentSeedDisplay.textContent = currentMode === 'random' ? String(currentSeed) : 'none';
         }
         if (currentMode === 'random' && seedInput) seedInput.value = String(currentSeed);
-        if (currentHardMode) showHardModeIntroOnce();
+        showIntrosOnce();
     }
 
-    // Explains the hard mode rules the first time a player starts a hard mode game.
+    // Pop-up guides, each shown once per device: what the square colours
+    // mean (the first game after the brown/tan/black update), then the hard
+    // mode rules (the first hard mode game). Only one is open at a time.
+    const colourGuide = document.getElementById('colour-guide');
     const hardIntro = document.getElementById('hard-mode-intro');
-    const hardIntroOk = document.getElementById('hard-mode-intro-ok');
-    if (hardIntroOk) hardIntroOk.addEventListener('click', () => hardIntro.close());
+    const introQueue = [];
 
-    function showHardModeIntroOnce() {
-        if (!hardIntro || typeof hardIntro.showModal !== 'function') return;
+    function openNextIntro() {
+        const next = introQueue.shift();
+        if (next) next.showModal();
+    }
+
+    [colourGuide, hardIntro].forEach(dialog => {
+        if (!dialog) return;
+        const ok = dialog.querySelector('.intro-ok');
+        if (ok) ok.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('close', openNextIntro);
+    });
+
+    // Shows the dialog unless this device has seen it (key in localStorage).
+    function queueIntroOnce(dialog, key) {
+        if (!dialog || typeof dialog.showModal !== 'function') return;
         try {
-            if (localStorage.getItem('seenHardModeIntro')) return;
-            localStorage.setItem('seenHardModeIntro', '1');
+            if (localStorage.getItem(key)) return;
+            localStorage.setItem(key, '1');
         } catch (e) { /* storage blocked: still show it this time */ }
-        hardIntro.showModal();
+        introQueue.push(dialog);
+    }
+
+    function showIntrosOnce() {
+        queueIntroOnce(colourGuide, 'seenColourGuide');
+        if (currentHardMode) queueIntroOnce(hardIntro, 'seenHardModeIntro');
+        if (!document.querySelector('dialog[open]')) openNextIntro();
+    }
+
+    // The help button in the game opens the colour guide again.
+    const colourHelpBtn = document.getElementById('btn-colour-help');
+    if (colourHelpBtn && colourGuide) {
+        colourHelpBtn.addEventListener('click', () => {
+            if (!colourGuide.open && typeof colourGuide.showModal === 'function') colourGuide.showModal();
+        });
     }
     
     // Post-game controls wiring
@@ -396,9 +436,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 el.disabled = !isFirst;
                 if (el.tagName === 'INPUT') el.value = '';
                 if (el.tagName === 'SELECT') el.value = '';
-                // reset styles
-                el.style.backgroundColor = '';
-                el.style.color = '';
+                // clear the clue colours
+                delete el.dataset.clue;
             });
         });
 
@@ -478,19 +517,19 @@ export function FinalSubmit() {
 }
 
 // Number keys show the best clue each digit has had this game, like a
-// Wordle keyboard: green beats yellow beats gray. Matches
-// UpdateDigitKeyColours in bibirble's BibirbleWindow.cpp.
+// Wordle keyboard: brown (right) beats tan (close) beats black (wrong).
+// Matches UpdateDigitKeyColours in bibirble's BibirbleWindow.cpp.
 function updateKeypadColours() {
-    const rank = { gray: 1, yellow: 2, green: 3 };
+    const rank = { wrong: 1, close: 2, right: 3 };
     const best = {};
     document.querySelectorAll('.game-row .text-ctrl').forEach(ctrl => {
-        const colour = ctrl.style.backgroundColor;
-        if (!rank[colour] || ctrl.value === '') return;
-        if (!best[ctrl.value] || rank[colour] > rank[best[ctrl.value]]) best[ctrl.value] = colour;
+        const clue = ctrl.dataset.clue;
+        if (!rank[clue] || ctrl.value === '') return;
+        if (!best[ctrl.value] || rank[clue] > rank[best[ctrl.value]]) best[ctrl.value] = clue;
     });
     document.querySelectorAll('.keypad .button').forEach(key => {
         const digit = key.textContent.trim();
-        key.classList.remove('key-green', 'key-yellow', 'key-gray');
+        key.classList.remove('key-right', 'key-close', 'key-wrong');
         if (/^\d$/.test(digit) && best[digit]) key.classList.add(`key-${best[digit]}`);
     });
 }

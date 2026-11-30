@@ -1,6 +1,6 @@
 # Bibirble (Web Version)
 
-Bibirble is a Wordle-like game where you guess a Bible verse. This is the original web version of the game. There is a C++ version in development: [Bibirble (C++ Version)](https://github.com/mykzeman/bibirble). This web build is also playable on itch.io: [Bibirble (Web Version) on Itch.io](https://mykzeman.itch.io/bibirble).
+Bibirble is a daily guessing game where you guess a Bible verse from its first words. This is the original web version of the game. There is a C++ version in development: [Bibirble (C++ Version)](https://github.com/mykzeman/bibirble). Play it at [bibirble.app](https://bibirble.app) (on Cloudflare). The GitHub Pages copy will be deprecated: its menu says so and points players to bibirble.app. This web build is also playable on itch.io: [Bibirble (Web Version) on Itch.io](https://mykzeman.itch.io/bibirble).
 
 ## Quick Start
 
@@ -26,11 +26,14 @@ It opens full screen with its own icon and keeps working offline after the first
 
 ## Project Structure
 
-- `index.html` — main entry page
+- `index.html` — main entry page (its `<head>` also holds the search and sharing info: description, share image, structured data)
 - `manifest.webmanifest` — app name, icons and colors for installing
+- `robots.txt` and `sitemap.xml` — help search engines find bibirble.app
+- `wrangler.jsonc` — Cloudflare settings: `master` deploys to bibirble.app, other branches get a preview
+- `.assetsignore` — files kept off bibirble.app (git and tool files)
 - `sw.js` — service worker for offline play
 - `fonts/` — Google Material Symbols icon font (only the icons the app uses, so it works offline)
-- `icons/` — app icons
+- `icons/` — app icons (a brown book with a cross; `icon.svg` is the source of the PNGs), and `og-image.png`, the picture shown when someone shares a link
 - `styles/` — CSS (styles.css)
 - `scripts/` — JavaScript files and data
 	- `answer.js`
@@ -52,11 +55,13 @@ It opens full screen with its own icon and keeps working offline after the first
 
 Color meanings (applies to both the book and the numeric digits):
 
-- **Grey** — the book is NOT correct or the digit is NOT in the verse.
-- **Yellow** — the book is NOT correct but is in the same area (see areas below; in hard mode, the same author), or the digit is in the verse but NOT in the right place.
-- **Green** — the book is CORRECT or the digit is CORRECT and in the right place.
+- **Black** — the book is NOT correct or the digit is NOT in the verse.
+- **Tan** — the book is NOT correct but is in the same area (see areas below; in hard mode, the same author), or the digit is in the verse but NOT in the right place.
+- **Brown** — the book is CORRECT or the digit is CORRECT and in the right place.
 
-**Bible versions:** pick from 32 public-domain Bibles in Settings, like the World English Bible, King James Version, Douay-Rheims, Young's Literal Translation and the Septuagint. Only the picked version downloads. Bibles with the Deuterocanon/Apocrypha sort those books into Poetry & Wisdom (Wisdom, Sirach...), Small Stories (Tobit, Judith, Greek Esther), History (1 Esdras) and two new areas: **Prophet Alternatives** (Baruch, Letter of Jeremiah, Greek Daniel, Song of the Three, Susanna, Bel and the Dragon, 2 Esdras) and **Maccabees** (1-4 Maccabees). Some Bibles number most Psalms one lower (Psalm 23 is their Psalm 22). The number keys light up green, yellow or gray as you find each digit.
+A colour guide pops up on your first game. The **?** button in the game opens it again.
+
+**Bible versions:** pick from 32 public-domain Bibles in Settings, like the World English Bible, King James Version, Douay-Rheims, Young's Literal Translation and the Septuagint. Only the picked version downloads. Bibles with the Deuterocanon/Apocrypha sort those books into Poetry & Wisdom (Wisdom, Sirach...), Small Stories (Tobit, Judith, Greek Esther), History (1 Esdras) and two new areas: **Prophet Alternatives** (Baruch, Letter of Jeremiah, Greek Daniel, Song of the Three, Susanna, Bel and the Dragon, 2 Esdras) and **Maccabees** (1-4 Maccabees). Some Bibles number most Psalms one lower (Psalm 23 is their Psalm 22). The number keys light up brown, tan or black as you find each digit.
 
 **Christmas month:** all through December the app gets a festive look, every Daily is a Christmas verse (Christmas Day is always Luke 2:11), and Random games use Christmas verses too while the "Christmas verses" switch in Settings is on.
 

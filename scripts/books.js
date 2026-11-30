@@ -57,7 +57,7 @@ export function bookName(book) {
     return BOOK_NAMES[book] || book;
 }
 
-// Book areas used for yellow (same area) clues. Must match the AREAS dict in
+// Book areas used for tan (same area) clues. Must match the AREAS dict in
 // bibirble's tools/sort.py, which sets each verse's "area" field.
 export const AREAS = {
     "Torah": ["genesis", "exodus", "leviticus", "numbers", "deuteronomy"],
@@ -103,7 +103,7 @@ export function findListKey(item) {
     return null;
 }
 
-// Hard mode groups books by who traditionally wrote them, so a yellow book
+// Hard mode groups books by who traditionally wrote them, so a tan book
 // means "same author". Books whose writer isn't known share "Unknown".
 export const AUTHORS = {
     "Moses": ["genesis", "exodus", "leviticus", "numbers", "deuteronomy"],
@@ -179,21 +179,21 @@ export function fillBookSelect(select, books) {
 }
 
 // Book hints: narrows a list of books using the book clues from submitted
-// rows. clues is [{ book, color }] with color 'green' | 'yellow' | 'gray'.
-// groupOf maps a book to the group yellow clues use (area, or author in
-// hard mode).
+// rows. clues is [{ book, clue }] with clue 'right' (brown) | 'close' (tan) |
+// 'wrong' (black). groupOf maps a book to the group close clues use (area,
+// or author in hard mode).
 export function filterBooksByClues(books, clues, groupOf = findListKey) {
-    const green = clues.find(c => c.color === 'green');
-    if (green) return books.filter(b => b === green.book);
+    const right = clues.find(c => c.clue === 'right');
+    if (right) return books.filter(b => b === right.book);
 
     const wrongBooks = new Set(clues.map(c => c.book));
-    const yellowArea = clues.filter(c => c.color === 'yellow').map(c => groupOf(c.book))[0];
-    const grayAreas = new Set(clues.filter(c => c.color === 'gray').map(c => groupOf(c.book)));
+    const closeArea = clues.filter(c => c.clue === 'close').map(c => groupOf(c.book))[0];
+    const wrongAreas = new Set(clues.filter(c => c.clue === 'wrong').map(c => groupOf(c.book)));
 
     return books.filter(b => {
         if (wrongBooks.has(b)) return false;
         const area = groupOf(b);
-        if (yellowArea) return area === yellowArea;
-        return !grayAreas.has(area);
+        if (closeArea) return area === closeArea;
+        return !wrongAreas.has(area);
     });
 }

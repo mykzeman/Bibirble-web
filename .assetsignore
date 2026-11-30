@@ -1,0 +1,7 @@
+# Files that stay off bibirble.app (see wrangler.jsonc): git and tool files.
+.git
+.gitignore
+.wrangler
+node_modules
+wrangler.jsonc
+CLAUDE.md

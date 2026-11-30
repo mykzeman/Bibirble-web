@@ -29,32 +29,32 @@ export function setRow(currentStage, verse, options = {}) {
         const activeRow = rowElements[currentStage];
         const nextRow = rowElements[currentStage + 1];
 
-        // Yellow book clues mean "same area", or "same author" in hard mode.
+        // Tan (close) book clues mean "same area", or "same author" in hard mode.
         const groupOf = options.hardMode ? findAuthor : findListKey;
 
         // Hard-mode enforcement: validate guess against previous clues and dataset before accepting
         if (options.hardMode) {
             // Build constraints from previous rows
-            const requiredGreens = [null, null, null, null];
-            const requiredYellows = [];
+            const requiredRight = [null, null, null, null];
+            const requiredClose = [];
             let requiredBook = null;
             let requiredArea = null;
 
             for (let r = 0; r < currentStage; r++) {
                 const row = rowElements[r];
                 const bookOpt = row.querySelector('.choice');
-                const bookBg = (bookOpt && bookOpt.style && bookOpt.style.backgroundColor) ? bookOpt.style.backgroundColor : null;
-                if (bookBg === 'green') {
+                const bookClue = bookOpt ? bookOpt.dataset.clue : null;
+                if (bookClue === 'right') {
                     requiredBook = bookOpt.value;
-                } else if (bookBg === 'yellow') {
+                } else if (bookClue === 'close') {
                     requiredArea = requiredArea || groupOf(bookOpt.value);
                 }
 
                 const ctrls = row.querySelectorAll('.text-ctrl');
                 ctrls.forEach((ctrl, i) => {
-                    const bg = ctrl.style.backgroundColor;
-                    if (bg === 'green') requiredGreens[i] = ctrl.value;
-                    else if (bg === 'yellow') requiredYellows.push(ctrl.value);
+                    const clue = ctrl.dataset.clue;
+                    if (clue === 'right') requiredRight[i] = ctrl.value;
+                    else if (clue === 'close') requiredClose.push(ctrl.value);
                 });
             }
 
@@ -70,18 +70,18 @@ export function setRow(currentStage, verse, options = {}) {
                 return currentStage;
             }
 
-            // Check green digit constraints
+            // Check brown (right) digit constraints
             for (let i = 0; i < 4; i++) {
-                if (requiredGreens[i] !== null && guessDigits[i] !== requiredGreens[i]) {
+                if (requiredRight[i] !== null && guessDigits[i] !== requiredRight[i]) {
                     alert('Hard mode: your guess must keep previously revealed digits in the same positions.');
                     return currentStage;
                 }
             }
 
-            // Check yellow presence
-            for (const yd of requiredYellows) {
-                if (!guessDigits.includes(yd)) {
-                    alert('Hard mode: your guess must include previously revealed digits (yellow hints).');
+            // Check tan (close) presence
+            for (const cd of requiredClose) {
+                if (!guessDigits.includes(cd)) {
+                    alert('Hard mode: your guess must include previously revealed digits (tan hints).');
                     return currentStage;
                 }
             }
@@ -114,16 +114,15 @@ export function setRow(currentStage, verse, options = {}) {
         const bookGuess = inputs[0];
         const bookOption = activeRow.querySelector(".choice");
 
+        // Clues: 'right' (brown), 'close' (tan) or 'wrong' (black). Saved in
+        // data-clue; styles.css colours the boxes from it.
         if (bookGuess === verse.book) {
-            bookOption.style.backgroundColor = "green";
-            bookOption.style.color = "white";
+            bookOption.dataset.clue = 'right';
             correctCount++;
         } else if (groupOf(bookGuess) === groupOf(verse.book)) {
-            bookOption.style.backgroundColor = "yellow";
-            bookOption.style.color = "black";
+            bookOption.dataset.clue = 'close';
         } else {
-            bookOption.style.backgroundColor = "gray";
-            bookOption.style.color = "black";
+            bookOption.dataset.clue = 'wrong';
         }
 
         // --- Check Digit Answers ---
@@ -136,46 +135,36 @@ export function setRow(currentStage, verse, options = {}) {
         const guessDigits = inputs;
         const textCtrls = activeRow.querySelectorAll(".text-ctrl");
         
-        // Status array to track colors: 'green', 'yellow', 'gray'
-        const results = new Array(4).fill('gray');
+        // Clue for each digit: 'right', 'close' or 'wrong'
+        const results = new Array(4).fill('wrong');
         
-        // Pass 1: Find Greens (Exact Matches)
+        // Pass 1: Find right digits (Exact Matches)
         // We use a copy of answerDigits to mark 'consumed' digits by setting them to null
         const answerPool = [...answerDigits];
         
         guessDigits.forEach((digit, i) => {
             if (digit === answerPool[i]) {
-                results[i] = 'green';
+                results[i] = 'right';
                 answerPool[i] = null; // Consume match
                 correctCount++;
             }
         });
 
-        // Pass 2: Find Yellows (Wrong Position)
+        // Pass 2: Find close digits (Wrong Position)
         guessDigits.forEach((digit, i) => {
-            if (results[i] !== 'green') {
+            if (results[i] !== 'right') {
                 // Look for this digit in the remaining pool
                 const poolIndex = answerPool.indexOf(digit);
                 if (poolIndex !== -1) {
-                    results[i] = 'yellow';
+                    results[i] = 'close';
                     answerPool[poolIndex] = null; // Consume match
                 }
             }
         });
 
-        // Apply colors to DOM
+        // Apply clues to DOM
         textCtrls.forEach((element, i) => {
-            const color = results[i];
-            if (color === 'green') {
-                element.style.backgroundColor = "green";
-                element.style.color = "white";
-            } else if (color === 'yellow') {
-                element.style.backgroundColor = "yellow";
-                element.style.color = "black";
-            } else {
-                element.style.backgroundColor = "gray";
-                element.style.color = "black";
-            }
+            element.dataset.clue = results[i];
         });
 
         // --- Book hints (accessibility) ---
@@ -206,7 +195,7 @@ function applyBookHints(rowElements, currentStage, groupOf) {
     const clues = [];
     for (let r = 0; r <= currentStage; r++) {
         const select = rowElements[r].querySelector('.choice');
-        clues.push({ book: select.value, color: select.style.backgroundColor });
+        clues.push({ book: select.value, clue: select.dataset.clue });
     }
     for (let r = currentStage + 1; r < rowElements.length; r++) {
         const select = rowElements[r].querySelector('.choice');
@@ -214,7 +203,7 @@ function applyBookHints(rowElements, currentStage, groupOf) {
         const books = filterBooksByClues(allBooks, clues, groupOf);
         const current = select.value;
         fillBookSelect(select, books);
-        // Only one book left (green clue): pick it for the player.
+        // Only one book left (brown clue): pick it for the player.
         if (books.length === 1) select.value = books[0];
         else if (books.includes(current)) select.value = current;
     }
