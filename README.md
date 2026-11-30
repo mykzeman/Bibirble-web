@@ -33,7 +33,7 @@ It opens full screen with its own icon and keeps working offline after the first
 - `.assetsignore` — files kept off bibirble.app (git and tool files)
 - `sw.js` — service worker for offline play
 - `fonts/` — Google Material Symbols icon font (only the icons the app uses, so it works offline)
-- `icons/` — app icons, and `og-image.png`, the picture shown when someone shares a link
+- `icons/` — app icons (a brown book with a cross; `icon.svg` is the source of the PNGs), and `og-image.png`, the picture shown when someone shares a link
 - `styles/` — CSS (styles.css)
 - `scripts/` — JavaScript files and data
 	- `answer.js`
