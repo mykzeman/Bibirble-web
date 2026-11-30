@@ -4,7 +4,7 @@ const CACHE = 'bibirble-v21';
 const SHELL = [
     './',
     'index.html',
-    'manifest.webmanifest',
+    'manifest.webmanifest?v=2',
     'styles/styles.css',
     'scripts/answer.js',
     'scripts/books.js',
@@ -17,9 +17,13 @@ const SHELL = [
     'scripts/version_list.js',
     'scripts/versions.js',
     'fonts/material-symbols-rounded.woff2',
-    'icons/icon.svg',
-    'icons/icon-192.png',
-    'icons/icon-512.png'
+    // ?v=2: the icons turned brown; a new address means no browser or old
+    // cache can hand back the green ones. Change it again with the icons.
+    'icons/icon.svg?v=2',
+    'icons/icon-192.png?v=2',
+    'icons/icon-512.png?v=2',
+    'icons/icon-maskable-512.png?v=2',
+    'icons/apple-touch-icon.png?v=2'
 ];
 
 self.addEventListener('install', (event) => {
