@@ -42,7 +42,7 @@ It opens full screen with its own icon and keeps working offline after the first
 	- `books.js` — book order, tidy book names, areas and authors
 	- `christmas.js` — the Christmas verses used all December
 	- `data.js`
-	- `feedback.js` — the Feedback button and the desktop game downloads (Settings > Feedback and Desktop Game): itch.io for the main download, GitHub for preview builds; `FEEDBACK_FORM_URL` is the Google Form's link
+	- `feedback.js` — the Feedback button and the desktop game downloads (menu, and Settings > Feedback and Desktop Game): itch.io for the main download, GitHub for preview builds; `FEEDBACK_FORM_URL` is the Google Form's link
 	- `game.js`
 	- `keyboard.js`
 	- `submit.js`

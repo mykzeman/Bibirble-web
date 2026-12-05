@@ -1058,3 +1058,10 @@ a.mode-button {
     white-space: nowrap;
     text-align: center;
 }
+.start-extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+.start-extras .feedback-button { margin: 8px 0; }
