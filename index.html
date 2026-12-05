@@ -126,6 +126,10 @@
                 <span class="info-label">Next Daily:</span>
                 <span id="timer" class="info-value"></span>
             </div>
+            <div class="start-extras">
+                <a class="mode-button secondary-button feedback-button hidden" data-feedback-link target="_blank" rel="noopener">💬 Give Feedback</a>
+                <a class="mode-button secondary-button feedback-button" href="https://mykzeman.itch.io/bibirble" target="_blank" rel="noopener">🎮 Desktop Game</a>
+            </div>
             <p class="menu-hint">How to play and What's New are in Settings.</p>
         </div>
 
@@ -222,10 +226,23 @@
                     <li>🔣 Icons: Google Material Symbols.</li>
                 </ul>
             </details>
+            <details id="feedback-card" class="menu-info-card help-card">
+                <summary>💬 Feedback and Desktop Game</summary>
+                <p>Help test Bibirble! Tell us what you think in a quick 5-minute form.</p>
+                <a class="mode-button secondary-button feedback-button hidden" data-feedback-link target="_blank" rel="noopener">💬 Give Feedback</a>
+                <p>Play on your computer with the desktop game for Windows and Linux. It has Story Mode too!</p>
+                <div class="download-links">
+                    <a class="mode-button secondary-button" href="https://mykzeman.itch.io/bibirble" target="_blank" rel="noopener">🎮 Download on itch.io</a>
+                </div>
+                <p class="settings-note">Want to try what's coming next? Preview builds (<span id="desktop-version">newest preview</span>) are on GitHub: <a data-download="Bibirble.exe" href="https://github.com/mykzeman/bibirble/releases">Windows</a> · <a data-download="Bibirble-linux-x86_64" href="https://github.com/mykzeman/bibirble/releases">Linux</a> · <a href="https://github.com/mykzeman/bibirble/releases" target="_blank" rel="noopener">All versions</a>. They may be unfinished.</p>
+                <p class="settings-note">On Linux, make it runnable first: <code>chmod +x Bibirble-linux-x86_64</code>.</p>
+            </details>
             <details class="menu-info-card whats-new-card">
                 <summary><span class="icon" aria-hidden="true">new_releases</span> What's New <span class="whats-new-hint">tap to show</span></summary>
                 <!-- Keep each feature to at most two lines on a phone screen. See CLAUDE.md. -->
                 <ul class="whats-new-list">
+                    <li><strong>Feedback:</strong> tell us what you think!</li>
+                    <li><strong>Desktop game:</strong> download it from the menu.</li>
                     <li><strong>Same seed:</strong> same verse in every Bible.</li>
                     <li><strong>Daily done:</strong> shows today's verse again.</li>
                     <li><strong>Brown icon:</strong> matches the new colours.</li>
@@ -424,6 +441,7 @@
 <script type="module" src="scripts/game.js"></script>
 <script type="module" src="scripts/keyboard.js"></script>
 <script type="module" src="scripts/answer.js"></script>
+<script type="module" src="scripts/feedback.js"></script>
 <script>
     // Installable app: offline support via service worker (skipped on file://)
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

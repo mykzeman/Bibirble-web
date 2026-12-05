@@ -1032,3 +1032,36 @@ select {
 .game-toolbar .colour-help .icon {
     font-size: 30px;
 }
+
+/* Feedback and Desktop Game card (scripts/feedback.js) */
+a.mode-button {
+    text-decoration: none;
+    box-sizing: border-box;
+}
+.feedback-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 8px auto;
+}
+.download-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 8px 0;
+}
+.download-links .mode-button {
+    flex: 1 1 110px;
+    padding: 12px 14px;
+    white-space: nowrap;
+    text-align: center;
+}
+.start-extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+}
+.start-extras .feedback-button { margin: 8px 0; }
