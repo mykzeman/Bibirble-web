@@ -1046,19 +1046,6 @@ a.mode-button {
     gap: 6px;
     margin: 8px auto;
 }
-.download-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    margin: 8px 0;
-}
-.download-links .mode-button {
-    flex: 1 1 110px;
-    padding: 12px 14px;
-    white-space: nowrap;
-    text-align: center;
-}
 .start-extras {
     display: flex;
     flex-wrap: wrap;
@@ -1066,3 +1053,12 @@ a.mode-button {
     justify-content: center;
 }
 .start-extras .feedback-button { margin: 8px 0; }
+.desktop-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-basis: 100%;
+    max-width: max-content;
+    font-size: 13.3333px; /* the same as the <button>s beside it */
+    margin: 0 auto;
+}
