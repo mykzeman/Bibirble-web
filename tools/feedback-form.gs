@@ -14,7 +14,7 @@
  * each person's System Usability Scale score (0-100) and the average. 68 is about average; 80+ is great.
  */
 
-const DOWNLOADS_URL = 'https://github.com/mykzeman/bibirble/releases';
+const DOWNLOADS_URL = 'https://mykzeman.itch.io/bibirble';
 const SITE_URL = 'https://bibirble.app';
 
 // The ten standard System Usability Scale (SUS) statements, in order. Don't reword or reorder them:
