@@ -499,12 +499,29 @@ document.addEventListener('DOMContentLoaded', () => {
             await startGameFromUI(false);
         }
     });
+
+    // A shared link (bibirble.app/?seed=123, see shareLink() in answer.js)
+    // opens that Random puzzle straight away, in the player's own version.
+    // The link's switches are only used for this game, not saved.
+    const linkParams = new URLSearchParams(location.search);
+    const linkSeed = (linkParams.get('seed') || '').trim();
+    if (/^\d{1,9}$/.test(linkSeed) && seedInput && startRandomBtn) {
+        history.replaceState(null, '', location.pathname);
+        seedInput.value = linkSeed;
+        const saved = [usefulSwitch, christmasSwitch].map(el => el && el.checked);
+        if (usefulSwitch) usefulSwitch.checked = linkParams.get('useful') === '1';
+        if (christmasSwitch) christmasSwitch.checked = linkParams.get('christmas') === '1';
+        startRandomBtn.click(); // reads the switches before its first await
+        if (usefulSwitch) usefulSwitch.checked = saved[0];
+        if (christmasSwitch) christmasSwitch.checked = saved[1];
+    }
 });
 
 // Submit button: checks the guess, or shares the result once the game is over.
 export function onSubmitPressed() {
     if (gameOver) {
-        share({ mode: currentMode, seed: currentSeed, hardMode: currentHardMode, christmas: currentChristmas,
+        share({ mode: currentMode, seed: currentSeed, hardMode: currentHardMode, usefulOnly: currentUsefulOnly && !currentChristmas,
+            christmas: currentChristmas,
             version: currentVersion.short });
     } else {
         FinalSubmit();
