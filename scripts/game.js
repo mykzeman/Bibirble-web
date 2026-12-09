@@ -369,6 +369,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const result = await initGame(opts);
+        // A Daily whose verse isn't in the player's Bible is played in the
+        // World English Bible (result.version), so share/answer name that.
+        currentVersion = result.version || currentVersion;
+        showVersion(currentVersion);
+        const notice = document.getElementById('version-notice');
+        if (notice) {
+            notice.textContent = result.notice || '';
+            notice.classList.toggle('hidden', !result.notice);
+        }
         targetIndex = result.idx;
         currentSeed = result.seed;
         currentChristmas = !!result.christmas;

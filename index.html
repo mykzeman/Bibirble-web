@@ -239,6 +239,7 @@
                 <summary><span class="icon" aria-hidden="true">new_releases</span> What's New <span class="whats-new-hint">tap to show</span></summary>
                 <!-- Keep each feature to at most two lines on a phone screen. See CLAUDE.md. -->
                 <ul class="whats-new-list">
+                    <li><strong>Missing verse?</strong> A note says if your Bible lacks it.</li>
                     <li><strong>Share links:</strong> friends open your exact puzzle.</li>
                     <li><strong>New icons:</strong> curvy arrows for Random, a plant for seeds.</li>
                     <li><strong>Button icons:</strong> Feedback and Desktop Game.</li>
@@ -322,6 +323,8 @@
 
         <!-- Reveal Panel -->
         <div id="reveal-panel"></div>
+        <!-- Shown when the puzzle's World English Bible verse isn't in the player's Bible -->
+        <p id="version-notice" class="hidden" role="status"></p>
         <div id="post-game-controls" class="hidden" style="display:flex;gap:8px;justify-content:center;margin-top:8px;">
             <button id="btn-play-random" class="icon-button" aria-label="Play Random" title="Play Random"><span class="icon" aria-hidden="true">autorenew</span></button>
             <button id="btn-view-seed" class="icon-button" aria-label="View / Set Seed" title="View / Set Seed"><span class="icon" aria-hidden="true">potted_plant</span></button>

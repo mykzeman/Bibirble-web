@@ -119,6 +119,15 @@ body {
     color: #a3471c;
     font-weight: 700;
 }
+/* "This verse isn't in your Bible" note under the verse (initGame in data.js). */
+#version-notice {
+    width: 90%;
+    margin: 0 auto 10px auto;
+    font-size: 0.85rem;
+    color: #96785a;
+    text-align: center;
+}
+
 /*
    Reveal Panel Mapping:
 */

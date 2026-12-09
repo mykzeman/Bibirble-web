@@ -4,14 +4,17 @@ import { sortBooks, bookName, fillBookSelect } from "./books.js";
 import { CHRISTMAS_VERSES, CHRISTMAS_DAY_VERSE } from "./christmas.js";
 import { findVersion } from "./versions.js";
 
+// The verses of the Bible the current game is played in.
 let bibleData = [];
-let loadedFile = null;
+// Loaded versions by file: the player's version, plus the World English Bible
+// when they play another one (every puzzle's verse is picked from it).
+const loaded = new Map();
 
-// Loads a Bible version's verses (once; switching versions loads the new one).
+// Loads a Bible version's verses (once; kept for later games).
 // Most versions are gzipped (scripts/bibles/<id>.json.gz) and unpacked here;
 // a server that already unpacked them (Content-Encoding: gzip) is fine too.
 async function loadVersion(version) {
-    if (loadedFile === version.file && bibleData.length) return;
+    if (loaded.has(version.file)) return loaded.get(version.file);
     const res = await fetch(`scripts/${version.file}`);
     if (!res.ok) throw new Error(`couldn't load ${version.file} (${res.status})`);
     const bytes = new Uint8Array(await res.arrayBuffer());
@@ -23,8 +26,13 @@ async function loadVersion(version) {
     } else {
         text = new TextDecoder().decode(bytes);
     }
-    bibleData = JSON.parse(text);
-    loadedFile = version.file;
+    const data = JSON.parse(text);
+    // Keep the World English Bible and one other version at most.
+    for (const file of loaded.keys()) {
+        if (file !== findVersion('web').file) loaded.delete(file);
+    }
+    loaded.set(version.file, data);
+    return data;
 }
 
 // A verse's place in the World English Bible's numbering: "psalms 23:1". The
@@ -83,11 +91,11 @@ function pickIndexFromSeed(seed, length) {
 // two days in a row) land on unrelated verses, never the next verse. A version
 // without the winning verse gets its own best one. Must match PickByKey in
 // bibirble's SeededRandom.cpp.
-function pickByKey(seed, candidates) {
+function pickByKey(seed, candidates, data = bibleData) {
     const mixed = mixSeed(seed);
     let best = -1, bestScore = -1;
     for (const i of candidates) {
-        const key = stdKey(bibleData[i]);
+        const key = stdKey(data[i]);
         if (key === null) continue;
         const score = mixSeed(mixed ^ hashStringToInt(key));
         if (score > bestScore) { best = i; bestScore = score; }
@@ -112,10 +120,10 @@ function getDailySeed(date = new Date()) {
 
 // Indices into bibleData that make up the "Useful verses only" pool, in
 // dataset order so a seed maps to the same verse every time.
-function getUsefulIndices() {
+function getUsefulIndices(data = bibleData) {
     const wanted = new Set(USEFUL_VERSES.map(([book, chapter, verse]) => `${book} ${chapter}:${verse}`));
     const indices = [];
-    bibleData.forEach((item, i) => {
+    data.forEach((item, i) => {
         if (wanted.has(stdKey(item))) indices.push(i);
     });
     return indices;
@@ -123,8 +131,8 @@ function getUsefulIndices() {
 
 // Indices into bibleData of the Christmas verses, in CHRISTMAS_VERSES order
 // (not dataset order) so the December Daily matches the C++ version.
-function getChristmasIndices() {
-    const indexOf = new Map(bibleData.map((item, i) => [stdKey(item), i]));
+function getChristmasIndices(data = bibleData) {
+    const indexOf = new Map(data.map((item, i) => [stdKey(item), i]));
     return CHRISTMAS_VERSES
         .map(([book, chapter, verse]) => indexOf.get(`${book} ${chapter}:${verse}`))
         .filter(i => i !== undefined);
@@ -147,11 +155,44 @@ export function pickChristmasDailyPosition(poolLength, specialPosition, year, da
     return positions[(day - 1) % positions.length];
 }
 
+// Picks a Daily/Random verse from one Bible's verses: its index (-1 if
+// none), the pool it came from, and whether it's a Christmas verse. Must
+// match PickGameVerse in bibirble's BibirbleWindow.cpp.
+function pickVerse(data, options, mode, seedVal, today) {
+    // Candidate verses: the Christmas verses, the Useful pool or the
+    // whole dataset, minus mature (R18) verses unless R18 mode is on.
+    const christmasPool = options.christmas ? getChristmasIndices(data) : [];
+    const christmas = christmasPool.length > 0;
+    let candidates = christmas ? christmasPool
+        : options.usefulOnly ? getUsefulIndices(data) : [];
+    if (candidates.length === 0) candidates = data.map((_, i) => i);
+    // Useful verses only always stays family friendly: a verse picked
+    // from the World English Bible can read as mature in another version.
+    if (!options.allowMature || (options.usefulOnly && !christmas)) {
+        candidates = candidates.filter(i => !data[i].mature);
+    }
+    if (candidates.length === 0) return { idx: -1, candidates, christmas };
+    let idx;
+    if (christmas && mode === 'daily') {
+        const [book, chapter, verseNum] = CHRISTMAS_DAY_VERSE;
+        const special = candidates.findIndex(i => stdKey(data[i]) === `${book} ${chapter}:${verseNum}`);
+        idx = candidates[pickChristmasDailyPosition(candidates.length, special,
+            today.getFullYear(), today.getDate())];
+    } else {
+        idx = pickByKey(seedVal, candidates, data);
+    }
+    return { idx, candidates, christmas };
+}
+
 // initGame accepts options: { mode: 'daily'|'random', seed: string|number, usefulOnly: boolean, allowMature: boolean, christmas: boolean, version: string }
 // christmas: pick from the Christmas verses (December). version: a Bible version id (versions.js).
+// Returns { idx, seed, christmas, version, notice }: version is the Bible the
+// game is played in, and notice says when the puzzle's verse isn't in theirs.
 export async function initGame(options = { mode: 'daily' }) {
     try {
-        await loadVersion(findVersion(options.version));
+        let version = findVersion(options.version);
+        const own = await loadVersion(version);
+        bibleData = own;
         // Determine seed based on mode
         const mode = options.mode || 'daily';
         const today = new Date();
@@ -170,28 +211,34 @@ export async function initGame(options = { mode: 'daily' }) {
             }
         }
 
-        // Pick verse index from seed
-        // Candidate verses: the Christmas verses, the Useful pool or the
-        // whole dataset, minus mature (R18) verses unless R18 mode is on.
-        const christmasPool = options.christmas ? getChristmasIndices() : [];
-        const christmas = christmasPool.length > 0;
-        let candidates = christmas ? christmasPool
-            : options.usefulOnly ? getUsefulIndices() : [];
-        if (candidates.length === 0) candidates = bibleData.map((_, i) => i);
-        // Useful verses only always stays family friendly: a verse picked
-        // from the World English Bible can read as mature in another version.
-        if (!options.allowMature || (options.usefulOnly && !christmas)) {
-            candidates = candidates.filter(i => !bibleData[i].mature);
+        // The verse is picked from the World English Bible, then found in
+        // the player's version, so a seed (and the Daily) is the same verse
+        // in every Bible. If their version doesn't have it, a Daily is played
+        // in the World English Bible; a Random game picks from their version
+        // and says so.
+        let pick = pickVerse(own, options, mode, seedVal, today);
+        let notice = '';
+        const webVersion = findVersion('web');
+        if (version.id !== webVersion.id) {
+            let web = null;
+            try { web = await loadVersion(webVersion); } catch (e) { console.warn(e); }
+            const webPick = web ? pickVerse(web, options, mode, seedVal, today) : null;
+            if (webPick && webPick.idx !== -1) {
+                const key = stdKey(web[webPick.idx]);
+                const local = pick.candidates.find(i => stdKey(own[i]) === key);
+                if (local !== undefined) {
+                    pick = { ...pick, idx: local };
+                } else if (mode === 'daily') {
+                    notice = `Today's verse isn't in the ${version.name}, so this Daily is in the World English Bible, the same as everyone else's.`;
+                    bibleData = web;
+                    version = webVersion;
+                    pick = webPick;
+                } else {
+                    notice = `This puzzle's verse isn't in the ${version.name}, so you got a different verse. To play the same verse as everyone else, pick the World English Bible in Settings.`;
+                }
+            }
         }
-        let idx;
-        if (christmas && mode === 'daily') {
-            const [book, chapter, verseNum] = CHRISTMAS_DAY_VERSE;
-            const special = candidates.findIndex(i => stdKey(bibleData[i]) === `${book} ${chapter}:${verseNum}`);
-            idx = candidates[pickChristmasDailyPosition(candidates.length, special,
-                today.getFullYear(), today.getDate())];
-        } else {
-            idx = pickByKey(seedVal, candidates);
-        }
+        const { idx, candidates, christmas } = pick;
         const verse = bibleData[idx];
         
         // Populate the dropdowns with only the books that have a verse in
@@ -206,12 +253,12 @@ export async function initGame(options = { mode: 'daily' }) {
         // Set initial reveal
         updateReveal(verse, 0);
 
-        return { idx, seed: seedVal, christmas };
+        return { idx, seed: seedVal, christmas, version, notice };
     } catch (e) {
         console.error("Failed to load game data", e);
         const reveal = document.getElementById('reveal-panel');
         if (reveal) reveal.innerText = "Couldn't load this Bible version. Check your connection, or pick another version in Settings.";
-        return { idx: 0, seed: 0, christmas: false };
+        return { idx: 0, seed: 0, christmas: false, version: findVersion(options.version), notice: '' };
     }
 }
 
