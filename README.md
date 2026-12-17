@@ -45,6 +45,7 @@ It opens full screen with its own icon and keeps working offline after the first
 	- `feedback.js` — the Feedback button and the desktop game downloads (menu, and Settings > Feedback and Desktop Game): itch.io for the main download, GitHub for preview builds; `FEEDBACK_FORM_URL` is the Google Form's link
 	- `game.js`
 	- `keyboard.js`
+	- `share.js` — the Share Bibirble button (menu, and Settings > Share and Testimony) and the testimony box: players write a testimony and send it with the game's link through their share sheet; it's only saved on their device
 	- `submit.js`
 	- `useful.js` — the "Useful verses only" pool
 	- `versions.js` — remembers the Bible version you pick in Settings
