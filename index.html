@@ -129,9 +129,11 @@
                 <span id="timer" class="info-value"></span>
             </div>
             <div class="start-extras">
+                <button id="share-game" class="mode-button secondary-button feedback-button"><span class="icon" aria-hidden="true">share</span> Share Bibirble</button>
                 <a class="mode-button secondary-button feedback-button hidden" data-feedback-link target="_blank" rel="noopener"><span class="icon" aria-hidden="true">feedback</span> Give Feedback</a>
             </div>
-            <p class="menu-hint">How to play and What's New are in Settings.</p>
+            <p id="share-menu-status" class="menu-hint" role="status"></p>
+            <p class="menu-hint">How to play, What's New and sharing your testimony are in Settings.</p>
         </div>
 
         <!-- Settings Screen -->
@@ -227,6 +229,19 @@
                     <li>🔣 Icons: Google Material Symbols.</li>
                 </ul>
             </details>
+            <details id="share-card" class="menu-info-card help-card">
+                <summary><span class="icon" aria-hidden="true">share</span> Share and Testimony</summary>
+                <p>Enjoying Bibirble? Send it to a friend!</p>
+                <button id="share-game-settings" class="mode-button secondary-button feedback-button"><span class="icon" aria-hidden="true">share</span> Share Bibirble</button>
+                <p>Has God worked in your life? Write your testimony and share it with the game. "Let the redeemed of the Lord say so." (Psalm 107:2)</p>
+                <label for="testimony-text" class="settings-note">Your testimony</label>
+                <textarea id="testimony-text" class="testimony-input" rows="5" maxlength="2000" placeholder="Tell what God has done for you..."></textarea>
+                <button id="share-testimony" class="mode-button secondary-button feedback-button"><span class="icon" aria-hidden="true">share</span> Share My Testimony</button>
+                <button id="send-testimony" class="mode-button secondary-button feedback-button hidden"><span class="icon" aria-hidden="true">feedback</span> Send It to Us</button>
+                <p id="testimony-status" class="settings-note" role="status"></p>
+                <p class="settings-note">It's only saved on this device and goes wherever you share it.</p>
+                <p id="send-testimony-note" class="settings-note hidden">"Send It to Us" opens a Google Form with your testimony in it. You choose there if we may share it.</p>
+            </details>
             <details id="feedback-card" class="menu-info-card help-card">
                 <summary><span class="icon" aria-hidden="true">feedback</span> Feedback and Desktop Game</summary>
                 <p>Help test Bibirble! Tell us what you think in a quick 5-minute form.</p>
@@ -239,6 +254,8 @@
                 <summary><span class="icon" aria-hidden="true">new_releases</span> What's New <span class="whats-new-hint">tap to show</span></summary>
                 <!-- Keep each feature to at most two lines on a phone screen. See CLAUDE.md. -->
                 <ul class="whats-new-list">
+                    <li><strong>Testimonies:</strong> send yours to us in a form.</li>
+                    <li><strong>Share:</strong> send the game and your testimony.</li>
                     <li><strong>Missing verse?</strong> A note says if your Bible lacks it.</li>
                     <li><strong>Share links:</strong> friends open your exact puzzle.</li>
                     <li><strong>New icons:</strong> curvy arrows for Random, a plant for seeds.</li>
@@ -446,6 +463,7 @@
 <script type="module" src="scripts/keyboard.js"></script>
 <script type="module" src="scripts/answer.js"></script>
 <script type="module" src="scripts/feedback.js"></script>
+<script type="module" src="scripts/share.js"></script>
 <script>
     // Installable app: offline support via service worker (skipped on file://)
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

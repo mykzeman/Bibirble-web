@@ -1071,3 +1071,19 @@ a.mode-button {
     font-size: 13.3333px; /* the same as the <button>s beside it */
     margin: 0 auto;
 }
+
+/* Share and Testimony card (scripts/share.js) */
+.testimony-input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 4px 0;
+    padding: 8px;
+    font: inherit;
+    border-radius: 8px;
+    border: 1px solid currentColor;
+    resize: vertical;
+}
+#share-menu-status:empty, #testimony-status:empty { display: none; }
+/* Same size as the Give Feedback link beside it */
+.start-extras button.feedback-button { font-size: inherit; }
