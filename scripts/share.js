@@ -1,6 +1,11 @@
 // share.js: the Share Bibirble button on the menu, and the Share and Testimony card in Settings.
-// Nothing is sent to us: the text goes to the player's own share sheet, or the clipboard.
+// Sharing sends nothing to us: the text goes to the player's own share sheet, or the clipboard.
+// "Send It to Us" opens the testimony Google Form (made by tools/testimony-form.gs) with the
+// testimony typed in. Paste its "Prefill link" here. While this is empty that button stays hidden.
 import { SITE_URL } from "./answer.js";
+
+export const TESTIMONY_FORM_URL = '';
+const PLACEHOLDER = "TESTIMONY"; // the same word as in tools/testimony-form.gs
 
 const INVITE = "Try Bibirble, a daily game where you guess the Bible verse from its first words!";
 
@@ -45,5 +50,16 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
         shareText(`My testimony:\n${words}\n\n${INVITE}\n${SITE_URL}`, status);
+    });
+
+    // Opens the Google Form with the testimony already in it (or empty, to write it there).
+    const send = document.getElementById("send-testimony");
+    if (!send || !TESTIMONY_FORM_URL) return;
+    send.classList.remove("hidden");
+    document.getElementById("send-testimony-note")?.classList.remove("hidden");
+    send.addEventListener("click", () => {
+        const words = encodeURIComponent(box.value.trim());
+        const url = TESTIMONY_FORM_URL.replace(PLACEHOLDER, words);
+        window.open(url, "_blank", "noopener");
     });
 });
