@@ -10,7 +10,7 @@ const EMOJI = {
 };
 
 // The game's home. A Random game's link carries its seed (plus the Useful
-// verses and Christmas switches), so it opens the same puzzle: the verse is
+// verses, Christmas and Lent switches), so it opens the same puzzle: the verse is
 // picked by its World English Bible reference, then shown in the player's
 // own version. Opened by the shared-link code in game.js.
 export const SITE_URL = "https://bibirble.app";
@@ -19,12 +19,12 @@ export function shareLink(info = {}) {
     if (info.mode !== "random" || info.seed === null || info.seed === undefined) return SITE_URL;
     let link = `${SITE_URL}/?seed=${info.seed}`;
     if (info.usefulOnly) link += "&useful=1";
-    if (info.christmas) link += "&christmas=1";
+    if (info.season) link += `&${info.season}=1`;
     return link;
 }
 
 // Builds the spoiler-free share text from the colored rows.
-// info: { mode: 'daily'|'random', seed, hardMode, usefulOnly, christmas, version: 'WEB'|'KJV'|... }
+// info: { mode: 'daily'|'random', seed, hardMode, usefulOnly, season: 'christmas'|'lent'|'', version: 'WEB'|'KJV'|... }
 export function buildShareText(info = {}) {
     const lines = [];
     document.querySelectorAll(".game-row").forEach(row => {
@@ -38,7 +38,7 @@ export function buildShareText(info = {}) {
     const guesses = `${solved ? lines.length : "X"}/7${info.hardMode ? "*" : ""}`;
     const label = (info.mode === "daily"
         ? `Daily ${getLocalDateKey()}`
-        : `Random (seed ${info.seed})`) + (info.version ? ` ${info.version}` : "") + (info.christmas ? " 🎄" : "");
+        : `Random (seed ${info.seed})`) + (info.version ? ` ${info.version}` : "") + ({ christmas: " 🎄", lent: " ✝️" }[info.season] || "");
 
     return `Bibirble ${label} ${guesses}\n\n${lines.join("\n")}\n\nScore: ${calcScore()}/100\nCould you beat this score?\n${shareLink(info)}`;
 }

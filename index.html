@@ -76,14 +76,9 @@
             window.addEventListener('orientationchange', function () { setTimeout(fit, 200); });
             if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
         })();
-
-        // Christmas month: festive look all December (the .christmas styles
-        // in styles.css). Set here so the page never flashes the usual look.
-        if (new Date().getMonth() === 11) {
-            document.documentElement.classList.add('christmas');
-            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f7f2e4');
-        }
     </script>
+    <!-- Christmas month and Lent: here so the page never flashes the usual look -->
+    <script src="scripts/season.js"></script>
 </head>
 <body>
 
@@ -113,8 +108,8 @@
                 📢 <strong>Bibirble is moving!</strong> This GitHub Pages version will be deprecated soon.
                 Play at <a href="https://bibirble.app">bibirble.app</a> instead. Your settings stay here, so set them again there.
             </div>
-            <!-- December only: filled in by game.js -->
-            <div id="christmas-banner" class="christmas-banner hidden"></div>
+            <!-- December and Lent only: filled in by game.js -->
+            <div id="season-banner" class="season-banner hidden"></div>
             <p class="menu-intro">Guess the Bible verse from its first words: pick the book, then the chapter and verse, in 7 tries. A new Daily verse every day!</p>
             <div class="start-headline">Choose a mode to begin</div>
             <div class="start-actions">
@@ -151,6 +146,13 @@
                     <span>🎄 Christmas verses<br><small class="setting-help">Random games pick Christmas verses too. December's Daily is always one.</small></span>
                     <label class="switch">
                         <input type="checkbox" id="christmas-verses" checked />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-row hidden" id="lent-row">
+                    <span>✝️ Lent verses<br><small class="setting-help">Random games pick Lent verses too. The Daily is always one until Easter.</small></span>
+                    <label class="switch">
+                        <input type="checkbox" id="lent-verses" checked />
                         <span class="slider"></span>
                     </label>
                 </div>
@@ -199,7 +201,7 @@
                 <div class="setting-row settings-row-action">
                     <button id="settings-new-seed" class="mode-button secondary-button"><span class="icon" aria-hidden="true">casino</span> Randomize Seed</button>
                 </div>
-                <div class="settings-note">Bible version, seed settings, Christmas verses, hard mode, useful verses only, book hints, and R18 mode apply to the next game you start. You can return here anytime.</div>
+                <div class="settings-note">Bible version, seed settings, Christmas and Lent verses, hard mode, useful verses only, book hints, and R18 mode apply to the next game you start. You can return here anytime.</div>
             </div>
 
             <details class="menu-info-card help-card" open>
@@ -254,6 +256,7 @@
                 <summary><span class="icon" aria-hidden="true">new_releases</span> What's New <span class="whats-new-hint">tap to show</span></summary>
                 <!-- Keep each feature to at most two lines on a phone screen. See CLAUDE.md. -->
                 <ul class="whats-new-list">
+                    <li><strong>Lent:</strong> 40 days of verses to Easter.</li>
                     <li><strong>Score:</strong> every game is now rated out of 100.</li>
                     <li><strong>Testimonies:</strong> send yours to us in a form.</li>
                     <li><strong>Share:</strong> send the game and your testimony.</li>

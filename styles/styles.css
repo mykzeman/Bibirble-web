@@ -296,17 +296,20 @@ body {
 
 /* Number keys show each digit's best clue so far (game.js updateKeypadColours) */
 .keypad .button.key-right,
-.christmas .keypad .button.key-right {
+.christmas .keypad .button.key-right,
+.lent .keypad .button.key-right {
     background-color: var(--clue-right);
     color: var(--clue-right-text);
 }
 .keypad .button.key-close,
-.christmas .keypad .button.key-close {
+.christmas .keypad .button.key-close,
+.lent .keypad .button.key-close {
     background-color: var(--clue-close);
     color: var(--clue-close-text);
 }
 .keypad .button.key-wrong,
-.christmas .keypad .button.key-wrong {
+.christmas .keypad .button.key-wrong,
+.lent .keypad .button.key-wrong {
     background-color: var(--clue-wrong);
     color: var(--clue-wrong-text);
 }
@@ -974,7 +977,7 @@ select {
 }
 
 /* Menu banner with a candy cane stripe along the top */
-.christmas-banner {
+.season-banner {
     width: 92%;
     background-color: white;
     background-image: repeating-linear-gradient(-45deg, #b3262c 0 8px, white 8px 16px);
@@ -986,6 +989,55 @@ select {
     color: #333;
     text-align: center;
     line-height: 1.4;
+}
+
+/* ── Lent ───────────────────────────────────────────────────────────────
+   Ash Wednesday to Easter Sunday (season.js adds .lent to <html>): pale
+   lavender with purple keys and buttons, the colour churches use in Lent.
+   The clue colors on the guess boxes never change. */
+.lent body {
+    background-color: #35204d; /* deep purple around the app on big screens */
+}
+.lent .frame {
+    background-color: #f1ecf5;
+}
+.lent .header-text {
+    color: #5b2a86;
+}
+.lent .header-text::before,
+.lent .header-text::after {
+    content: "✝️";
+    font-size: 0.75em;
+    margin: 0 0.3em;
+    vertical-align: 0.1em;
+}
+.lent .version-tag,
+.lent .small-button,
+.lent .secondary-button,
+.lent .switch input:checked + .slider {
+    background-color: #35204d;
+}
+.lent .keyboard-panel {
+    background-color: #5b2a86;
+}
+.lent .button {
+    color: #f1ecf5;
+}
+.lent .keypad .button {
+    background-color: rgba(0, 0, 0, 0.18);
+}
+.lent .keypad #submit.button {
+    background-color: #f1ecf5;
+    color: #5b2a86;
+}
+.lent .mode-button {
+    background: #5b2a86;
+}
+.lent .icon-button {
+    color: #35204d;
+}
+.lent .season-banner {
+    background-image: linear-gradient(#5b2a86, #5b2a86);
 }
 
 /* Snow: drifts down behind the menus, never over the game */

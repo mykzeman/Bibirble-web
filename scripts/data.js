@@ -2,6 +2,7 @@ import { setRow } from './submit.js';
 import { USEFUL_VERSES } from "./useful.js";
 import { sortBooks, bookName, fillBookSelect } from "./books.js";
 import { CHRISTMAS_VERSES, CHRISTMAS_DAY_VERSE } from "./christmas.js";
+import { LENT_VERSES } from "./lent.js";
 import { findVersion } from "./versions.js";
 
 // The verses of the Bible the current game is played in.
@@ -38,7 +39,7 @@ async function loadVersion(version) {
 // A verse's place in the World English Bible's numbering: "psalms 23:1". The
 // Douay-Rheims and CPDV number most Psalms one lower, so their verses carry a
 // "ref" (see bibirble's tools/sort.py); null means no World English Bible
-// match. Useful and Christmas verses are listed in World English Bible
+// match. Useful, Christmas and Lent verses are listed in World English Bible
 // numbers, so this finds the same passage in every version.
 function stdKey(item) {
     if (item.ref === null) return null;
@@ -129,11 +130,12 @@ function getUsefulIndices(data = bibleData) {
     return indices;
 }
 
-// Indices into bibleData of the Christmas verses, in CHRISTMAS_VERSES order
-// (not dataset order) so the December Daily matches the C++ version.
-function getChristmasIndices(data = bibleData) {
+// Indices into bibleData of a season's verses, in that list's order (not
+// dataset order) so the Christmas Daily matches the C++ version.
+function getSeasonIndices(season, data = bibleData) {
+    const verses = season === 'christmas' ? CHRISTMAS_VERSES : season === 'lent' ? LENT_VERSES : [];
     const indexOf = new Map(data.map((item, i) => [stdKey(item), i]));
-    return CHRISTMAS_VERSES
+    return verses
         .map(([book, chapter, verse]) => indexOf.get(`${book} ${chapter}:${verse}`))
         .filter(i => i !== undefined);
 }
@@ -156,24 +158,29 @@ export function pickChristmasDailyPosition(poolLength, specialPosition, year, da
 }
 
 // Picks a Daily/Random verse from one Bible's verses: its index (-1 if
-// none), the pool it came from, and whether it's a Christmas verse. Must
+// none), the pool it came from, and its season ('christmas', 'lent' or ''). Must
 // match PickGameVerse in bibirble's BibirbleWindow.cpp.
 function pickVerse(data, options, mode, seedVal, today) {
-    // Candidate verses: the Christmas verses, the Useful pool or the
+    // Candidate verses: the season's verses, the Useful pool or the
     // whole dataset, minus mature (R18) verses unless R18 mode is on.
-    const christmasPool = options.christmas ? getChristmasIndices(data) : [];
-    const christmas = christmasPool.length > 0;
-    let candidates = christmas ? christmasPool
+    const seasonPool = getSeasonIndices(options.season, data);
+    const season = seasonPool.length > 0 ? options.season : '';
+    let candidates = season ? seasonPool
         : options.usefulOnly ? getUsefulIndices(data) : [];
     if (candidates.length === 0) candidates = data.map((_, i) => i);
     // Useful verses only always stays family friendly: a verse picked
     // from the World English Bible can read as mature in another version.
-    if (!options.allowMature || (options.usefulOnly && !christmas)) {
+    if (!options.allowMature || (options.usefulOnly && !season)) {
         candidates = candidates.filter(i => !data[i].mature);
     }
-    if (candidates.length === 0) return { idx: -1, candidates, christmas };
+    if (candidates.length === 0) return { idx: -1, candidates, season };
     let idx;
-    if (christmas && mode === 'daily') {
+    if (season === 'lent' && mode === 'daily') {
+        // Lent: today's verse on the walk from Ash Wednesday to Easter.
+        const [book, chapter, verseNum] = LENT_VERSES[window.BibirbleSeason.lentPosition(today)] || [];
+        idx = candidates.find(i => stdKey(data[i]) === `${book} ${chapter}:${verseNum}`);
+        if (idx === undefined) idx = pickByKey(seedVal, candidates, data);
+    } else if (season === 'christmas' && mode === 'daily') {
         const [book, chapter, verseNum] = CHRISTMAS_DAY_VERSE;
         const special = candidates.findIndex(i => stdKey(data[i]) === `${book} ${chapter}:${verseNum}`);
         idx = candidates[pickChristmasDailyPosition(candidates.length, special,
@@ -181,12 +188,12 @@ function pickVerse(data, options, mode, seedVal, today) {
     } else {
         idx = pickByKey(seedVal, candidates, data);
     }
-    return { idx, candidates, christmas };
+    return { idx, candidates, season };
 }
 
-// initGame accepts options: { mode: 'daily'|'random', seed: string|number, usefulOnly: boolean, allowMature: boolean, christmas: boolean, version: string }
-// christmas: pick from the Christmas verses (December). version: a Bible version id (versions.js).
-// Returns { idx, seed, christmas, version, notice }: version is the Bible the
+// initGame accepts options: { mode: 'daily'|'random', seed: string|number, usefulOnly: boolean, allowMature: boolean, season: 'christmas'|'lent'|'', version: string }
+// season: pick from the Christmas or Lent verses. version: a Bible version id (versions.js).
+// Returns { idx, seed, season, version, notice }: version is the Bible the
 // game is played in, and notice says when the puzzle's verse isn't in theirs.
 export async function initGame(options = { mode: 'daily' }) {
     try {
@@ -238,7 +245,7 @@ export async function initGame(options = { mode: 'daily' }) {
                 }
             }
         }
-        const { idx, candidates, christmas } = pick;
+        const { idx, candidates, season } = pick;
         const verse = bibleData[idx];
         
         // Populate the dropdowns with only the books that have a verse in
@@ -253,12 +260,12 @@ export async function initGame(options = { mode: 'daily' }) {
         // Set initial reveal
         updateReveal(verse, 0);
 
-        return { idx, seed: seedVal, christmas, version, notice };
+        return { idx, seed: seedVal, season, version, notice };
     } catch (e) {
         console.error("Failed to load game data", e);
         const reveal = document.getElementById('reveal-panel');
         if (reveal) reveal.innerText = "Couldn't load this Bible version. Check your connection, or pick another version in Settings.";
-        return { idx: 0, seed: 0, christmas: false, version: findVersion(options.version), notice: '' };
+        return { idx: 0, seed: 0, season: '', version: findVersion(options.version), notice: '' };
     }
 }
 
