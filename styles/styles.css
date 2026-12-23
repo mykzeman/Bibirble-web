@@ -992,21 +992,22 @@ select {
 }
 
 /* ── Lent ───────────────────────────────────────────────────────────────
-   Ash Wednesday to Easter Sunday (season.js adds .lent to <html>): pale
-   lavender with purple keys and buttons, the colour churches use in Lent.
+   Ash Wednesday to Easter Sunday (season.js adds .lent to <html>): deep
+   blood red keys and buttons on a pale ground, for the blood of the Lamb
+   (1 Peter 1:19). Darker than the Christmas red.
    The clue colors on the guess boxes never change. */
 .lent body {
-    background-color: #35204d; /* deep purple around the app on big screens */
+    background-color: #450810; /* darkest red around the app on big screens */
 }
 .lent .frame {
-    background-color: #f1ecf5;
+    background-color: #f8eeec;
 }
 .lent .header-text {
-    color: #5b2a86;
+    color: #7a0c18;
 }
 .lent .header-text::before,
 .lent .header-text::after {
-    content: "✝️";
+    content: "✝\FE0E";
     font-size: 0.75em;
     margin: 0 0.3em;
     vertical-align: 0.1em;
@@ -1015,29 +1016,29 @@ select {
 .lent .small-button,
 .lent .secondary-button,
 .lent .switch input:checked + .slider {
-    background-color: #35204d;
+    background-color: #450810;
 }
 .lent .keyboard-panel {
-    background-color: #5b2a86;
+    background-color: #7a0c18;
 }
 .lent .button {
-    color: #f1ecf5;
+    color: #f8eeec;
 }
 .lent .keypad .button {
     background-color: rgba(0, 0, 0, 0.18);
 }
 .lent .keypad #submit.button {
-    background-color: #f1ecf5;
-    color: #5b2a86;
+    background-color: #f8eeec;
+    color: #7a0c18;
 }
 .lent .mode-button {
-    background: #5b2a86;
+    background: #7a0c18;
 }
 .lent .icon-button {
-    color: #35204d;
+    color: #450810;
 }
 .lent .season-banner {
-    background-image: linear-gradient(#5b2a86, #5b2a86);
+    background-image: linear-gradient(#7a0c18, #7a0c18);
 }
 
 /* Snow: drifts down behind the menus, never over the game */

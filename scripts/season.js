@@ -50,6 +50,6 @@
     if (season) {
         document.documentElement.classList.add(season);
         document.querySelector('meta[name="theme-color"]')
-            .setAttribute('content', season === 'lent' ? '#f1ecf5' : '#f7f2e4');
+            .setAttribute('content', season === 'lent' ? '#f8eeec' : '#f7f2e4');
     }
 })();

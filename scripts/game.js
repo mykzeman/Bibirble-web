@@ -84,17 +84,17 @@ function lentBanner() {
     const position = window.BibirbleSeason.lentPosition();
     const day = window.BibirbleSeason.lentDay(position);
     const special = {
-        0: '✝️ <strong>Ash Wednesday, day 1 of 40.</strong> Lent begins! Every Daily follows the road to Easter.',
+        0: '✝\uFE0E <strong>Ash Wednesday, day 1 of 40.</strong> Lent begins! Every Daily follows the road to Easter.',
         39: '🌿 <strong>Palm Sunday.</strong> Hosanna! The King rides into Jerusalem.',
-        43: `✝️ <strong>Maundy Thursday, day ${day} of 40.</strong> The night of the Last Supper.`,
-        44: `✝️ <strong>Good Friday, day ${day} of 40.</strong> Jesus gave his life for us.`,
-        45: `✝️ <strong>Holy Saturday, day ${day} of 40.</strong> The tomb is sealed. Sunday is coming!`,
+        43: `✝\uFE0E <strong>Maundy Thursday, day ${day} of 40.</strong> The night of the Last Supper.`,
+        44: `✝\uFE0E <strong>Good Friday, day ${day} of 40.</strong> Jesus gave his life for us.`,
+        45: `✝\uFE0E <strong>Holy Saturday, day ${day} of 40.</strong> The tomb is sealed. Sunday is coming!`,
         46: '🌅 <strong>He is risen! Happy Easter!</strong> Today\'s Daily is extra special.'
     };
     if (special[position]) return special[position];
     return day === 0
         ? '🌿 <strong>A Sunday in Lent.</strong> Sundays aren\'t part of the 40 days, so today\'s Daily is a verse of hope.'
-        : `✝️ <strong>Lent, day ${day} of 40.</strong> Every Daily follows the road to Easter.`;
+        : `✝\uFE0E <strong>Lent, day ${day} of 40.</strong> Every Daily follows the road to Easter.`;
 }
 
 // Initialize the game on load

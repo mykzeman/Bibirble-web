@@ -73,7 +73,7 @@ A colour guide pops up on your first game. The **?** button in the game opens it
 
 **Christmas month:** all through December the app gets a festive look, every Daily is a Christmas verse (Christmas Day is always Luke 2:11), and Random games use Christmas verses too while the "Christmas verses" switch in Settings is on.
 
-**The 40 days of Lent:** from Ash Wednesday to Easter Sunday the app turns purple and the Dailies tell one story in order, from "to dust you shall return" (Genesis 3:19) to the empty tomb (Matthew 28:6). Sundays aren't counted in the 40 days, so they get a verse of hope, and the menu shows which day it is. Random games use Lent verses too while the "Lent verses" switch in Settings is on. Easter follows the Western church calendar (`scripts/season.js`, `scripts/lent.js`).
+**The 40 days of Lent:** from Ash Wednesday to Easter Sunday the app turns deep red, like the blood of the Lamb, and the Dailies tell one story in order, from "to dust you shall return" (Genesis 3:19) to the empty tomb (Matthew 28:6). Sundays aren't counted in the 40 days, so they get a verse of hope, and the menu shows which day it is. Random games use Lent verses too while the "Lent verses" switch in Settings is on. Easter follows the Western church calendar (`scripts/season.js`, `scripts/lent.js`).
 
 Areas and books referenced by the game:
 
