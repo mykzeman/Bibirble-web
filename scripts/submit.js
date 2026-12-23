@@ -21,6 +21,19 @@ function getGameRows(rowIndex) {
     }
 }
 
+// The score out of 100: every brown (right) square counts 1 and every tan
+// (close) one a half, divided by all the squares in the rows played. Rows
+// never played don't count, so a first-try win is 100. Rounded to a whole
+// number. Must match GameState::Score() in bibirble.
+export function calcScore() {
+    const clues = Array.from(document.querySelectorAll(".game-row .choice, .game-row .text-ctrl"))
+        .map(cell => cell.dataset.clue)
+        .filter(Boolean);
+    if (!clues.length) return 0;
+    const count = clue => clues.filter(c => c === clue).length;
+    return Math.round(100 * (2 * count("right") + count("close")) / (2 * clues.length));
+}
+
 export function setRow(currentStage, verse, options = {}) {
     const inputs = getGameRows(currentStage);
 
@@ -173,12 +186,13 @@ export function setRow(currentStage, verse, options = {}) {
         }
 
         // --- Check Win/Loss ---
+        const score = calcScore();
         if (correctCount === 5) {
             // Use setTimeout to allow UI to update colors before alert
-            setTimeout(() => alert(" You got it correct!"), 10);
+            setTimeout(() => alert(`You got it correct! Your score: ${score}/100`), 10);
             return -1;
         } else if (currentStage + 1 >= 7) {
-            setTimeout(() => alert(`You ran out of guesses. The correct answer was ${bookName(verse.book)} ${verse.chapter}:${verse.verse}. Maybe you should read your Bible to reflect on what you got wrong!`), 10);
+            setTimeout(() => alert(`You ran out of guesses. The correct answer was ${bookName(verse.book)} ${verse.chapter}:${verse.verse}. Maybe you should read your Bible to reflect on what you got wrong!\n\nYour score: ${score}/100`), 10);
             return -1;
         } else {
             return currentStage + 1;

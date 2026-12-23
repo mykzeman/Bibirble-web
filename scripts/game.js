@@ -1,5 +1,6 @@
 import { initGame, submitFromData, getLocalDateKey, getAnswer } from "./data.js";
 import { share } from "./answer.js";
+import { calcScore } from "./submit.js";
 import { AREAS, AREA_NAMES, bookName } from "./books.js";
 import { isChristmasSeason } from "./christmas.js";
 import { VERSIONS, findVersion, getSavedVersion, saveVersion } from "./versions.js";
@@ -552,7 +553,9 @@ export function FinalSubmit() {
         gameOver = true;
         setKeypadGameOver(true);
         updateTopBar();
-        // Show post-game controls
+        // Show post-game controls and the score between them
+        const scoreEl = document.getElementById('score');
+        if (scoreEl) scoreEl.textContent = `Score: ${calcScore()}/100`;
         const postGame = document.getElementById('post-game-controls');
         if (postGame) postGame.classList.remove('hidden');
     }

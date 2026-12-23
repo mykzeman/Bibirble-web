@@ -1,4 +1,5 @@
 import { getLocalDateKey } from "./data.js";
+import { calcScore } from "./submit.js";
 
 // Share grid squares for each clue. There's no tan square emoji, so close
 // clues use the yellow one, the nearest match.
@@ -34,12 +35,12 @@ export function buildShareText(info = {}) {
     });
 
     const solved = lines[lines.length - 1] === EMOJI.right.repeat(5);
-    const score = `${solved ? lines.length : "X"}/7${info.hardMode ? "*" : ""}`;
+    const guesses = `${solved ? lines.length : "X"}/7${info.hardMode ? "*" : ""}`;
     const label = (info.mode === "daily"
         ? `Daily ${getLocalDateKey()}`
         : `Random (seed ${info.seed})`) + (info.version ? ` ${info.version}` : "") + (info.christmas ? " 🎄" : "");
 
-    return `Bibirble ${label} ${score}\n\n${lines.join("\n")}\n\nCould you beat this score?\n${shareLink(info)}`;
+    return `Bibirble ${label} ${guesses}\n\n${lines.join("\n")}\n\nScore: ${calcScore()}/100\nCould you beat this score?\n${shareLink(info)}`;
 }
 
 // Shares the result: native share sheet on phones, clipboard otherwise, and
