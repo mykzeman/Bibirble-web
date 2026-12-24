@@ -1,7 +1,8 @@
 import { initGame, submitFromData, getLocalDateKey, getAnswer } from "./data.js";
 import { share } from "./answer.js";
+import { calcScore } from "./submit.js";
+import { focusFirstWord, openMichael, updateMichaelCard } from "./michael.js";
 import { AREAS, AREA_NAMES, bookName } from "./books.js";
-import { isChristmasSeason } from "./christmas.js";
 import { VERSIONS, findVersion, getSavedVersion, saveVersion } from "./versions.js";
 
 var stage = 0;
@@ -12,7 +13,7 @@ var currentHardMode = false;
 var currentUsefulOnly = false;
 var currentBookHints = false;
 var currentAllowMature = false;
-var currentChristmas = false;
+var currentSeason = ''; // 'christmas', 'lent' or ''
 var currentVersion = getSavedVersion();
 var gameOver = false;
 
@@ -79,6 +80,24 @@ function lockGameForToday() {
     }
 }
 
+// The menu banner in Lent. Matches LentBanner in bibirble's StartScreen.cpp.
+function lentBanner() {
+    const position = window.BibirbleSeason.lentPosition();
+    const day = window.BibirbleSeason.lentDay(position);
+    const special = {
+        0: '✝\uFE0E <strong>Ash Wednesday, day 1 of 40.</strong> Lent begins! Every Daily follows the road to Easter.',
+        39: '🌿 <strong>Palm Sunday.</strong> Hosanna! The King rides into Jerusalem.',
+        43: `✝\uFE0E <strong>Maundy Thursday, day ${day} of 40.</strong> The night of the Last Supper.`,
+        44: `✝\uFE0E <strong>Good Friday, day ${day} of 40.</strong> Jesus gave his life for us.`,
+        45: `✝\uFE0E <strong>Holy Saturday, day ${day} of 40.</strong> The tomb is sealed. Sunday is coming!`,
+        46: '🌅 <strong>He is risen! Happy Easter!</strong> Today\'s Daily is extra special.'
+    };
+    if (special[position]) return special[position];
+    return day === 0
+        ? '🌿 <strong>A Sunday in Lent.</strong> Sundays aren\'t part of the 40 days, so today\'s Daily is a verse of hope.'
+        : `✝\uFE0E <strong>Lent, day ${day} of 40.</strong> Every Daily follows the road to Easter.`;
+}
+
 // Initialize the game on load
 // game.js
 document.addEventListener('DOMContentLoaded', () => {
@@ -92,7 +111,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const hardSwitch = document.getElementById('hard-mode');
     const usefulSwitch = document.getElementById('useful-only');
     const hintsSwitch = document.getElementById('book-hints');
-    const christmasSwitch = document.getElementById('christmas-verses');
+    // The time of year (season.js) and its verses switch. A shared link can
+    // set the season of the one game it opens.
+    const season = window.BibirbleSeason.current();
+    const seasonSwitch = season ? document.getElementById(`${season}-verses`) : null;
+    let linkSeason = null;
 
     // The GitHub Pages copy will be deprecated: its menu says so and points to
     // bibirble.app. The Cloudflare site (bibirble.app) never shows this.
@@ -101,18 +124,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (deprecated) deprecated.classList.remove('hidden');
     }
 
-    // December: festive banner on the menu and the Christmas verses switch.
-    // (The festive look itself is switched on in index.html.)
-    if (isChristmasSeason()) {
-        const banner = document.getElementById('christmas-banner');
+    // December and Lent: a banner on the menu and the season's verses switch.
+    // (The look itself is switched on in season.js.)
+    if (season) {
+        const banner = document.getElementById('season-banner');
         if (banner) {
-            banner.innerHTML = new Date().getDate() === 25
+            banner.innerHTML = season === 'lent' ? lentBanner()
+                : new Date().getDate() === 25
                 ? '🎁 <strong>Merry Christmas!</strong> Jesus is born! Today\'s Daily is extra special.'
                 : '🎄 <strong>Merry Christmas!</strong> Every Daily this month is a Christmas verse.';
             banner.classList.remove('hidden');
         }
-        const christmasRow = document.getElementById('christmas-row');
-        if (christmasRow) christmasRow.classList.remove('hidden');
+        const seasonRow = document.getElementById(`${season}-row`);
+        if (seasonRow) seasonRow.classList.remove('hidden');
     }
 
     // R18 mode: only switches on after a date-of-birth check (18 or older).
@@ -290,6 +314,37 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Michael Event (michael.js). You can leave any time: guesses are saved.
+    const michaelScreen = document.getElementById('michael-screen');
+    document.getElementById('start-michael').addEventListener('click', async () => {
+        try {
+            if (!await openMichael(!!(r18Switch && r18Switch.checked))) {
+                updateMichaelCard();
+                showToast('The Michael Event is over. See you next year!');
+                return;
+            }
+        } catch (e) {
+            console.error(e);
+            showToast("Couldn't load the verse. Check your connection.");
+            return;
+        }
+        startScreen.classList.add('hidden');
+        michaelScreen.classList.remove('hidden');
+        focusFirstWord();
+        pushScreenEntry();
+    });
+
+    function closeMichael() {
+        michaelScreen.classList.add('hidden');
+        startScreen.classList.remove('hidden');
+        updateMichaelCard();
+    }
+
+    document.getElementById('michael-back').addEventListener('click', () => {
+        closeMichael();
+        popScreenEntry();
+    });
+
     // Phone back button: the game and settings screens each get a history
     // entry, so back returns to the menu instead of closing the app. An
     // unfinished Daily (or hard mode) game puts the entry straight back, so
@@ -320,6 +375,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } else if (inSettings) {
             closeSettings();
+        } else if (!michaelScreen.classList.contains('hidden')) {
+            closeMichael();
         }
     });
 
@@ -354,13 +411,14 @@ document.addEventListener('DOMContentLoaded', () => {
             areasRef.open = false;
         }
 
-        // December: the Daily is always a Christmas verse; Random games are
-        // too while the Christmas verses switch is on.
-        const christmas = isChristmasSeason() &&
-            (currentMode === 'daily' || !!(christmasSwitch && christmasSwitch.checked));
+        // December and Lent: the Daily is always one of the season's verses;
+        // Random games are too while its verses switch is on.
+        const gameSeason = linkSeason !== null ? linkSeason
+            : currentMode === 'daily' || (seasonSwitch && seasonSwitch.checked) ? season : '';
+        linkSeason = null;
         currentVersion = findVersion(versionSelect ? versionSelect.value : getSavedVersion().id);
         showVersion(currentVersion);
-        const opts = { mode: currentMode, usefulOnly: currentUsefulOnly, allowMature: currentAllowMature, christmas,
+        const opts = { mode: currentMode, usefulOnly: currentUsefulOnly, allowMature: currentAllowMature, season: gameSeason,
             version: currentVersion.id };
         const seedVal = seedInput && seedInput.value ? seedInput.value.trim() : '';
         if (currentMode === 'random') {
@@ -380,7 +438,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         targetIndex = result.idx;
         currentSeed = result.seed;
-        currentChristmas = !!result.christmas;
+        currentSeason = result.season || '';
         const firstSelect = document.querySelector('.choice');
         fillAreasList(firstSelect ? (firstSelect.dataset.allBooks || '').split(',') : []);
         if (currentSeedDisplay) {
@@ -517,20 +575,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if (/^\d{1,9}$/.test(linkSeed) && seedInput && startRandomBtn) {
         history.replaceState(null, '', location.pathname);
         seedInput.value = linkSeed;
-        const saved = [usefulSwitch, christmasSwitch].map(el => el && el.checked);
+        const savedUseful = usefulSwitch && usefulSwitch.checked;
         if (usefulSwitch) usefulSwitch.checked = linkParams.get('useful') === '1';
-        if (christmasSwitch) christmasSwitch.checked = linkParams.get('christmas') === '1';
+        linkSeason = ['christmas', 'lent'].find(s => linkParams.get(s) === '1') || '';
         startRandomBtn.click(); // reads the switches before its first await
-        if (usefulSwitch) usefulSwitch.checked = saved[0];
-        if (christmasSwitch) christmasSwitch.checked = saved[1];
+        if (usefulSwitch) usefulSwitch.checked = savedUseful;
     }
 });
 
 // Submit button: checks the guess, or shares the result once the game is over.
 export function onSubmitPressed() {
     if (gameOver) {
-        share({ mode: currentMode, seed: currentSeed, hardMode: currentHardMode, usefulOnly: currentUsefulOnly && !currentChristmas,
-            christmas: currentChristmas,
+        share({ mode: currentMode, seed: currentSeed, hardMode: currentHardMode, usefulOnly: currentUsefulOnly && !currentSeason,
+            season: currentSeason,
             version: currentVersion.short });
     } else {
         FinalSubmit();
@@ -552,7 +609,9 @@ export function FinalSubmit() {
         gameOver = true;
         setKeypadGameOver(true);
         updateTopBar();
-        // Show post-game controls
+        // Show post-game controls and the score between them
+        const scoreEl = document.getElementById('score');
+        if (scoreEl) scoreEl.textContent = `Score: ${calcScore()}/100`;
         const postGame = document.getElementById('post-game-controls');
         if (postGame) postGame.classList.remove('hidden');
     }

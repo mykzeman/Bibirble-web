@@ -86,8 +86,3 @@ export const CHRISTMAS_VERSES = [
 
 // Christmas Day's Daily is always this one.
 export const CHRISTMAS_DAY_VERSE = ["luke", 2, 11];
-
-// December on the player's own calendar.
-export function isChristmasSeason(date = new Date()) {
-    return date.getMonth() === 11;
-}
