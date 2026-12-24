@@ -37,16 +37,32 @@
         return position + 1 - Math.floor((position + 3) / 7);
     }
 
+    // The Michael Event: March 30 to April 2, New Zealand time, for everyone at
+    // the same moment. Returns { year, day }: day 1 to 4, or 0 outside it.
+    // New Zealand leaves daylight time (UTC+13 to UTC+12) on the first Sunday
+    // in April, so a midnight after that Sunday is an hour later in UTC. Must
+    // match MichaelDay in bibirble's MichaelEvent.cpp.
+    function michaelDay(date = new Date()) {
+        const year = date.getUTCFullYear();
+        const firstSunday = 1 + (7 - new Date(Date.UTC(year, 3, 1)).getUTCDay()) % 7;
+        // When day k + 1 starts: midnight at the start of March 30 + k.
+        const starts = k => Date.UTC(year, 2, 30 + k) - (k - 1 > firstSunday ? 12 : 13) * DAY / 24;
+        let day = 0;
+        while (day <= 4 && date.getTime() >= starts(day)) day++;
+        return { year, day: day <= 4 ? day : 0 };
+    }
+
     // 'christmas' (all December), 'lent' (Ash Wednesday to Easter) or ''.
     function current(date = new Date()) {
         if (date.getMonth() === 11) return 'christmas';
         return lentPosition(date) !== -1 ? 'lent' : '';
     }
 
-    window.BibirbleSeason = { easterSunday, lentPosition, lentDay, current };
+    window.BibirbleSeason = { easterSunday, lentPosition, lentDay, michaelDay, current };
 
-    // The .christmas and .lent styles in styles.css.
-    const season = current();
+    // The .christmas and .lent styles in styles.css. The Michael Event wears
+    // Lent's look, even in a year when Easter has already been.
+    const season = current() || (michaelDay().day ? 'lent' : '');
     if (season) {
         document.documentElement.classList.add(season);
         document.querySelector('meta[name="theme-color"]')

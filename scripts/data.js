@@ -14,7 +14,7 @@ const loaded = new Map();
 // Loads a Bible version's verses (once; kept for later games).
 // Most versions are gzipped (scripts/bibles/<id>.json.gz) and unpacked here;
 // a server that already unpacked them (Content-Encoding: gzip) is fine too.
-async function loadVersion(version) {
+export async function loadVersion(version) {
     if (loaded.has(version.file)) return loaded.get(version.file);
     const res = await fetch(`scripts/${version.file}`);
     if (!res.ok) throw new Error(`couldn't load ${version.file} (${res.status})`);
@@ -41,13 +41,13 @@ async function loadVersion(version) {
 // "ref" (see bibirble's tools/sort.py); null means no World English Bible
 // match. Useful, Christmas and Lent verses are listed in World English Bible
 // numbers, so this finds the same passage in every version.
-function stdKey(item) {
+export function stdKey(item) {
     if (item.ref === null) return null;
     const [chapter, verse] = item.ref || [item.chapter, item.verse];
     return `${item.book} ${Number(chapter)}:${Number(verse)}`;
 }
 
-function hashStringToInt(str) {
+export function hashStringToInt(str) {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
         hash = (hash << 5) - hash + str.charCodeAt(i);
@@ -92,7 +92,7 @@ function pickIndexFromSeed(seed, length) {
 // two days in a row) land on unrelated verses, never the next verse. A version
 // without the winning verse gets its own best one. Must match PickByKey in
 // bibirble's SeededRandom.cpp.
-function pickByKey(seed, candidates, data = bibleData) {
+export function pickByKey(seed, candidates, data = bibleData) {
     const mixed = mixSeed(seed);
     let best = -1, bestScore = -1;
     for (const i of candidates) {

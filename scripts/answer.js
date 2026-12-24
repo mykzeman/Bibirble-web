@@ -3,7 +3,7 @@ import { calcScore } from "./submit.js";
 
 // Share grid squares for each clue. There's no tan square emoji, so close
 // clues use the yellow one, the nearest match.
-const EMOJI = {
+export const EMOJI = {
     "right": "🟫",
     "close": "🟨",
     "wrong": "⬛"

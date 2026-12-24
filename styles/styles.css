@@ -1041,6 +1041,95 @@ select {
     background-image: linear-gradient(#7a0c18, #7a0c18);
 }
 
+/* ── Michael Event ──────────────────────────────────────────────────────
+   Write out the verse: one tile per word (michael.js). */
+.michael-card .mode-button {
+    display: block;
+    margin: 10px auto 0;
+}
+.settings-card.michael-game {
+    gap: 4px;
+    min-height: 0;
+    text-align: center;
+    line-height: 1.4;
+}
+.michael-game h2,
+.michael-game p {
+    margin: 0 0 8px;
+}
+.michael-game p:empty {
+    display: none;
+}
+#michael-result,
+#michael-status {
+    font-weight: 700;
+}
+.word-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 14px;
+}
+.word-tile,
+.word-box {
+    max-width: 100%;
+    padding: 5px 7px;
+    border: 1px solid #999;
+    border-radius: 4px;
+    font-size: 16px; /* smaller would make iPhones zoom in on the box */
+    text-align: center;
+}
+.word-box {
+    scroll-margin: 80px 0 215px; /* the title above, the keyboard below */
+}
+.word-box:focus {
+    outline: 3px solid #7a0c18;
+}
+.word-tile {
+    overflow-wrap: anywhere;
+}
+/* The Bible keyboard stays at the bottom while the words scroll */
+.bible-keyboard {
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+    margin-top: auto;
+    padding: 6px;
+    border-radius: 12px;
+    background: rgb(200, 100, 50);
+}
+.lent .bible-keyboard {
+    background: #7a0c18;
+}
+.bible-key-row {
+    display: flex;
+    gap: 4px;
+}
+.bible-key-row + .bible-key-row {
+    margin-top: 4px;
+}
+.bible-key {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.18);
+    color: #f8eeec;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.bible-key:active {
+    filter: brightness(1.3);
+}
+#michael-submit {
+    background: #f8eeec;
+    color: #7a0c18;
+}
+
 /* Snow: drifts down behind the menus, never over the game */
 .snow {
     display: none;

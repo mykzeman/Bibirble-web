@@ -110,6 +110,11 @@
             </div>
             <!-- December and Lent only: filled in by game.js -->
             <div id="season-banner" class="season-banner hidden"></div>
+            <!-- March 30 to April 2, New Zealand time (michael.js) -->
+            <div id="michael-card" class="season-banner michael-card hidden">
+                <strong id="michael-card-title"></strong> Bibirble in reverse: you get the reference, you write the verse!
+                <button id="start-michael" class="mode-button"><span class="icon" aria-hidden="true">menu_book</span> Play Michael Event</button>
+            </div>
             <p class="menu-intro">Guess the Bible verse from its first words: pick the book, then the chapter and verse, in 7 tries. A new Daily verse every day!</p>
             <div class="start-headline">Choose a mode to begin</div>
             <div class="start-actions">
@@ -129,6 +134,29 @@
             </div>
             <p id="share-menu-status" class="menu-hint" role="status"></p>
             <p class="menu-hint">How to play, What's New and sharing your testimony are in Settings.</p>
+        </div>
+
+        <!-- Michael Event: write out the verse (michael.js) -->
+        <div id="michael-screen" class="settings-screen hidden">
+            <div class="settings-header">
+                <button id="michael-back" class="icon-button" aria-label="Main Menu" title="Main Menu"><span class="icon" aria-hidden="true">home</span></button>
+                <div id="michael-day" class="settings-title"></div>
+            </div>
+            <div class="settings-card michael-game">
+                <h2 id="michael-reference"></h2>
+                <p id="michael-notice" class="setting-help"></p>
+                <p id="michael-how">Write out this verse, one word in each box. <strong>Brown:</strong> right word, right place. <strong>Tan:</strong> in the verse, somewhere else. <strong>Black:</strong> not in the verse. Capitals and punctuation don't matter.</p>
+                <div id="michael-guesses"></div>
+                <p id="michael-result" role="status"></p>
+                <p id="michael-answer"></p>
+                <div id="michael-input" class="word-row"></div>
+                <p id="michael-status" role="status"></p>
+                <button id="michael-share" class="mode-button hidden"><span class="icon" aria-hidden="true">share</span> Share</button>
+            </div>
+            <!-- The Bible keyboard: michael.js adds the letters -->
+            <div id="michael-keys" class="bible-keyboard">
+                <div class="bible-key-row"><button id="michael-submit" class="bible-key" type="button">Submit</button></div>
+            </div>
         </div>
 
         <!-- Settings Screen -->
@@ -256,6 +284,7 @@
                 <summary><span class="icon" aria-hidden="true">new_releases</span> What's New <span class="whats-new-hint">tap to show</span></summary>
                 <!-- Keep each feature to at most two lines on a phone screen. See CLAUDE.md. -->
                 <ul class="whats-new-list">
+                    <li><strong>Michael Event:</strong> write out the verse, March 30.</li>
                     <li><strong>Lent:</strong> 40 days of verses to Easter.</li>
                     <li><strong>Score:</strong> every game is now rated out of 100.</li>
                     <li><strong>Testimonies:</strong> send yours to us in a form.</li>

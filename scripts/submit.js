@@ -25,10 +25,9 @@ function getGameRows(rowIndex) {
 // (close) one a half, divided by all the squares in the rows played. Rows
 // never played don't count, so a first-try win is 100. Rounded to a whole
 // number. Must match GameState::Score() in bibirble.
-export function calcScore() {
-    const clues = Array.from(document.querySelectorAll(".game-row .choice, .game-row .text-ctrl"))
-        .map(cell => cell.dataset.clue)
-        .filter(Boolean);
+export function calcScore(clues = Array.from(document.querySelectorAll(".game-row .choice, .game-row .text-ctrl"))
+    .map(cell => cell.dataset.clue)
+    .filter(Boolean)) {
     if (!clues.length) return 0;
     const count = clue => clues.filter(c => c === clue).length;
     return Math.round(100 * (2 * count("right") + count("close")) / (2 * clues.length));

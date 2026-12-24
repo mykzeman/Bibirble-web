@@ -1,6 +1,7 @@
 import { initGame, submitFromData, getLocalDateKey, getAnswer } from "./data.js";
 import { share } from "./answer.js";
 import { calcScore } from "./submit.js";
+import { focusFirstWord, openMichael, updateMichaelCard } from "./michael.js";
 import { AREAS, AREA_NAMES, bookName } from "./books.js";
 import { VERSIONS, findVersion, getSavedVersion, saveVersion } from "./versions.js";
 
@@ -313,6 +314,37 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Michael Event (michael.js). You can leave any time: guesses are saved.
+    const michaelScreen = document.getElementById('michael-screen');
+    document.getElementById('start-michael').addEventListener('click', async () => {
+        try {
+            if (!await openMichael(!!(r18Switch && r18Switch.checked))) {
+                updateMichaelCard();
+                showToast('The Michael Event is over. See you next year!');
+                return;
+            }
+        } catch (e) {
+            console.error(e);
+            showToast("Couldn't load the verse. Check your connection.");
+            return;
+        }
+        startScreen.classList.add('hidden');
+        michaelScreen.classList.remove('hidden');
+        focusFirstWord();
+        pushScreenEntry();
+    });
+
+    function closeMichael() {
+        michaelScreen.classList.add('hidden');
+        startScreen.classList.remove('hidden');
+        updateMichaelCard();
+    }
+
+    document.getElementById('michael-back').addEventListener('click', () => {
+        closeMichael();
+        popScreenEntry();
+    });
+
     // Phone back button: the game and settings screens each get a history
     // entry, so back returns to the menu instead of closing the app. An
     // unfinished Daily (or hard mode) game puts the entry straight back, so
@@ -343,6 +375,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } else if (inSettings) {
             closeSettings();
+        } else if (!michaelScreen.classList.contains('hidden')) {
+            closeMichael();
         }
     });
 

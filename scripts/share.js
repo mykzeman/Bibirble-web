@@ -10,7 +10,7 @@ const PLACEHOLDER = "TESTIMONY"; // the same word as in tools/testimony-form.gs
 const INVITE = "Try Bibirble, a daily game where you guess the Bible verse from its first words!";
 
 // Native share sheet on phones, clipboard otherwise. Says how it went in the status line.
-async function shareText(text, status) {
+export async function shareText(text, status) {
     const say = (msg) => { if (status) status.textContent = msg; };
     if (navigator.share) {
         try {

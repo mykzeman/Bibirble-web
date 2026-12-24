@@ -47,6 +47,7 @@ It opens full screen with its own icon and keeps working offline after the first
 	- `keyboard.js`
 	- `share.js` — the Share Bibirble button (menu, and Settings > Share and Testimony) and the testimony box: players write a testimony and send it with the game's link through their share sheet; it's only saved on their device; "Send It to Us" opens the testimony Google Form with it typed in, and `TESTIMONY_FORM_URL` is that form's prefill link
 	- `lent.js` — the 40 days of Lent: one verse a day from Ash Wednesday to Easter
+	- `michael.js` — the Michael Event: write out the verse from its reference, a colour for every word
 	- `season.js` — works out if it's Christmas month or Lent (and when Easter is), and turns on that look
 	- `submit.js` — checks a guess and works out the score (`calcScore()`)
 	- `useful.js` — the "Useful verses only" pool
@@ -74,6 +75,8 @@ A colour guide pops up on your first game. The **?** button in the game opens it
 **Christmas month:** all through December the app gets a festive look, every Daily is a Christmas verse (Christmas Day is always Luke 2:11), and Random games use Christmas verses too while the "Christmas verses" switch in Settings is on.
 
 **The 40 days of Lent:** from Ash Wednesday to Easter Sunday the app turns deep red, like the blood of the Lamb, and the Dailies tell one story in order, from "to dust you shall return" (Genesis 3:19) to the empty tomb (Matthew 28:6). Sundays aren't counted in the 40 days, so they get a verse of hope, and the menu shows which day it is. Random games use Lent verses too while the "Lent verses" switch in Settings is on. Easter follows the Western church calendar (`scripts/season.js`, `scripts/lent.js`).
+
+**The Michael Event:** from March 30 to April 2 (New Zealand time, the same moment for everyone) there's a second game on the menu: Bibirble in reverse. You're given the reference and write out the verse in 7 tries, one box per word. Every word turns brown (right word, right place), tan (in the verse, somewhere else) or black, and brown words stay filled in. Capitals and punctuation don't matter. It has its own keyboard, the Bible keyboard: the letters are placed for the least thumb travel over the whole World English Bible, about 35% less than QWERTY. It joins in with Lent: the app wears Lent's red. Each day has a new verse, and it can be any verse in the game, long or short; mature ones only come up in R18 mode (`scripts/michael.js`).
 
 Areas and books referenced by the game:
 
