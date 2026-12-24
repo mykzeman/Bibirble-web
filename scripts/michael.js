@@ -15,8 +15,13 @@ const TRIES = 7;
 // The Bible keyboard: made for typing the Bible with two thumbs. The letters
 // were placed by a search over every letter pair in the World English Bible
 // for the least thumb travel, so the busiest ones are in the middle and common
-// pairs like T-H swap thumbs. The same as kBibleKeys in bibirble.
-const BIBLE_KEYS = ["jdlfvzigx", "cnhryaeoq", "kwsmbptu"];
+// pairs like T-H swap thumbs. Then the punctuation, with the commonest marks
+// under the thumbs. The same as kBibleKeys in bibirble.
+const BIBLE_KEYS = ["jdlfvzigx", "cnhryaeoq", "kwsmbptu", ":.,;-!\"'?"];
+const MARK_NAMES = {
+    ":": "Colon", ".": "Full stop", ",": "Comma", ";": "Semicolon", "-": "Dash", "!": "Exclamation mark",
+    '"': "Quotation mark", "'": "Apostrophe", "?": "Question mark", "(": "Opening bracket", ")": "Closing bracket"
+};
 const STORAGE_KEY = "michaelEvent"; // today's guesses, so leaving doesn't lose them
 
 // Which verse a day of the event uses: any verse in the World English Bible,
@@ -27,25 +32,52 @@ export function pickMichaelVerse(web, year, day, allowMature) {
     return pickByKey(hashStringToInt(`michael ${year}-${day}`), candidates, web);
 }
 
-// A word as it's compared: small letters and digits only, so capitals, accents
-// and punctuation never matter.
+// Just a word's letters and digits, small: capitals and accents never matter.
 const PLAIN = { "æ": "ae", "œ": "oe", "ﬁ": "fi", "ﬂ": "fl", "ü": "u", "ï": "i", "ö": "o", "ë": "e" };
+const foldWord = word => word.toLowerCase().replace(/[æœﬁﬂüïöë]/g, c => PLAIN[c]);
 export function plainWord(word) {
-    return word.toLowerCase().replace(/[æœﬁﬂüïöë]/g, c => PLAIN[c]).replace(/[^a-z0-9]/g, "");
+    return foldWord(word).replace(/[^a-z0-9]/g, "");
 }
 
-// Splits text into words at spaces and dashes, leaving out bare punctuation.
+// A word with its punctuation, as it's compared for brown. Curly quotes count
+// as straight ones and every dash as -. Marks that aren't on the Bible keyboard
+// (some versions' [brackets]) are left out.
+export function fullWord(word) {
+    return foldWord(word)
+        .replace(/[\u201c\u201d]/g, '"')
+        .replace(/[\u2018\u2019`]/g, "'")
+        .replace(/[\u2013\u2014]|--+/g, "-")
+        .replace(/[^a-z0-9,.;:?!"'()-]/g, "");
+}
+
+// Splits text into words at spaces and after long dashes. Punctuation stays
+// with its word; a mark on its own joins the word before it, or the word after
+// it if it opens something.
 export function splitWords(text) {
-    return text.split(/\s+|[\u2013\u2014]|--/).filter(word => plainWord(word) !== "");
+    const words = [];
+    let before = "";
+    for (const token of text.replace(/[\u2013\u2014]|--+/g, "$& ").split(/\s+/)) {
+        if (plainWord(token) !== "") {
+            words.push(before + token);
+            before = "";
+        } else if (words.length && !before && !/[\u201c\u2018(]/.test(token)) {
+            words[words.length - 1] += token;
+        } else {
+            before += token;
+        }
+    }
+    return words;
 }
 
-// Clues for a guess, like the digits in Bibirble: right words first, then words
-// that are in the verse somewhere else, each used once. Empty boxes are wrong.
+// Clues for a guess, like the digits in Bibirble. Brown first: the right word
+// in the right place, punctuation and all. Then tan: words that are in the verse
+// somewhere else, or whose punctuation is off, each used once. Empty boxes are
+// wrong.
 export function scoreWords(guess, answer) {
     const pool = answer.map(plainWord);
     const words = answer.map((_, i) => plainWord(guess[i] || ""));
-    const clues = words.map((word, i) => {
-        if (word !== pool[i]) return "wrong";
+    const clues = answer.map((word, i) => {
+        if (words[i] === "" || fullWord(guess[i]) !== fullWord(word)) return "wrong";
         pool[i] = null;
         return "right";
     });
@@ -164,7 +196,7 @@ function draw() {
         box.spellcheck = false;
         box.setAttribute("aria-label", `Word ${i + 1} of ${game.answer.length}`);
         // About as wide as the word, a small clue to its length.
-        box.style.width = `${Math.max(3, plainWord(word).length) + 2.5}ch`;
+        box.style.width = `${Math.max(3, fullWord(word).length) + 2.5}ch`;
         // A word that was right in an earlier try stays filled in.
         const known = all.findIndex(clues => clues[i] === "right");
         if (known !== -1) {
@@ -172,6 +204,13 @@ function draw() {
             box.dataset.clue = "right";
             box.readOnly = true;
             box.tabIndex = -1;
+            return;
+        }
+        // The right word with its punctuation off stays too, ready to be fixed.
+        const last = game.guesses.length ? game.guesses[game.guesses.length - 1][i] : "";
+        if (last && plainWord(last) === plainWord(word)) {
+            box.value = last;
+            box.dataset.clue = "close";
         }
     });
 }
@@ -226,12 +265,14 @@ function buildKeyboard() {
     BIBLE_KEYS.forEach((letters, r) => {
         const row = document.createElement("div");
         row.className = "bible-key-row";
-        for (const letter of letters) addKey(row, letter.toUpperCase(), letter);
+        for (const letter of letters) addKey(row, letter.toUpperCase(), letter, MARK_NAMES[letter]);
         if (r === 2) addKey(row, "⌫", "del", "Delete");
         keys.insertBefore(row, keys.lastElementChild);
     });
-    addKey(keys.lastElementChild, "Next word", "next");
-    keys.lastElementChild.prepend(keys.lastElementChild.lastElementChild);
+    const last = keys.lastElementChild;
+    for (const mark of "()") addKey(last, mark, mark, MARK_NAMES[mark]);
+    addKey(last, "Next word", "next").classList.add("wide");
+    last.append(last.firstElementChild); // Submit goes last
 }
 
 // Space goes to the next box. Pasted text fills one box per word, going past

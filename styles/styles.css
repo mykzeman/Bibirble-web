@@ -1081,7 +1081,7 @@ select {
     text-align: center;
 }
 .word-box {
-    scroll-margin: 80px 0 215px; /* the title above, the keyboard below */
+    scroll-margin: 80px 0 262px; /* the title above, the keyboard below */
 }
 .word-box:focus {
     outline: 3px solid #7a0c18;
@@ -1121,6 +1121,9 @@ select {
     font-size: 1.05rem;
     font-weight: 700;
     cursor: pointer;
+}
+.bible-key.wide {
+    flex: 4;
 }
 .bible-key:active {
     filter: brightness(1.3);
