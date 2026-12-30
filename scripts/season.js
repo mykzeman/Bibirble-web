@@ -52,13 +52,21 @@
         return { year, day: day <= 4 ? day : 0 };
     }
 
-    // 'christmas' (all December), 'lent' (Ash Wednesday to Easter) or ''.
+    // The last day of Christmas season in December: Christmas Day, except in
+    // 2026, when it ran on to December 30. Must match ChristmasLastDay in
+    // bibirble's SeededRandom.cpp.
+    function christmasLastDay(year) {
+        return year === 2026 ? 30 : 25;
+    }
+
+    // 'christmas' (December 1 to Christmas Day), 'lent' (Ash Wednesday to
+    // Easter) or ''.
     function current(date = new Date()) {
-        if (date.getMonth() === 11) return 'christmas';
+        if (date.getMonth() === 11 && date.getDate() <= christmasLastDay(date.getFullYear())) return 'christmas';
         return lentPosition(date) !== -1 ? 'lent' : '';
     }
 
-    window.BibirbleSeason = { easterSunday, lentPosition, lentDay, michaelDay, current };
+    window.BibirbleSeason = { christmasLastDay, easterSunday, lentPosition, lentDay, michaelDay, current };
 
     // The .christmas and .lent styles in styles.css. The Michael Event wears
     // Lent's look, even in a year when Easter has already been.

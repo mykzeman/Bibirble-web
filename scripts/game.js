@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (deprecated) deprecated.classList.remove('hidden');
     }
 
-    // December and Lent: a banner on the menu and the season's verses switch.
+    // Christmas and Lent: a banner on the menu and the season's verses switch.
     // (The look itself is switched on in season.js.)
     if (season) {
         const banner = document.getElementById('season-banner');
@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
             banner.innerHTML = season === 'lent' ? lentBanner()
                 : new Date().getDate() === 25
                 ? '🎁 <strong>Merry Christmas!</strong> Jesus is born! Today\'s Daily is extra special.'
-                : '🎄 <strong>Merry Christmas!</strong> Every Daily this month is a Christmas verse.';
+                : '🎄 <strong>Merry Christmas!</strong> Every Daily this season is a Christmas verse.';
             banner.classList.remove('hidden');
         }
         const seasonRow = document.getElementById(`${season}-row`);
@@ -411,7 +411,7 @@ document.addEventListener('DOMContentLoaded', () => {
             areasRef.open = false;
         }
 
-        // December and Lent: the Daily is always one of the season's verses;
+        // Christmas and Lent: the Daily is always one of the season's verses;
         // Random games are too while its verses switch is on.
         const gameSeason = linkSeason !== null ? linkSeason
             : currentMode === 'daily' || (seasonSwitch && seasonSwitch.checked) ? season : '';

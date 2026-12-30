@@ -1,6 +1,7 @@
-// Christmas month: all through December the Daily is a Christmas verse, and
-// Random games can be too (the "Christmas verses" switch in Settings). The
-// app also gets a festive look (see the .christmas styles in styles.css).
+// Christmas season: from December 1 to Christmas Day the Daily is a Christmas
+// verse, and Random games can be too (the "Christmas verses" switch in
+// Settings). The app also gets a festive look (see the .christmas styles in
+// styles.css). When it ends: christmasLastDay() in season.js.
 //
 // Verses about Jesus' birth: the prophecies, the nativity in Matthew and
 // Luke, and what it means (John 1, the gift of God's Son). Bible order.

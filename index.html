@@ -77,7 +77,7 @@
             if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
         })();
     </script>
-    <!-- Christmas month and Lent: here so the page never flashes the usual look -->
+    <!-- Christmas and Lent: here so the page never flashes the usual look -->
     <script src="scripts/season.js"></script>
 </head>
 <body>
@@ -85,7 +85,7 @@
     <!-- Main Window (Frame) -->
     <div class="frame">
 
-        <!-- Christmas snow: falls behind the menus in December (styles.css) -->
+        <!-- Christmas snow: falls behind the menus at Christmas (styles.css) -->
         <div class="snow" aria-hidden="true">
             <span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span>
             <span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span>
@@ -108,7 +108,7 @@
                 📢 <strong>Bibirble is moving!</strong> This GitHub Pages version will be deprecated soon.
                 Play at <a href="https://bibirble.app">bibirble.app</a> instead. Your settings stay here, so set them again there.
             </div>
-            <!-- December and Lent only: filled in by game.js -->
+            <!-- Christmas and Lent only: filled in by game.js -->
             <div id="season-banner" class="season-banner hidden"></div>
             <!-- March 30 to April 2, New Zealand time (michael.js) -->
             <div id="michael-card" class="season-banner michael-card hidden">
@@ -171,7 +171,7 @@
                     <select id="bible-version" class="seed-input"></select>
                 </div>
                 <div class="setting-row hidden" id="christmas-row">
-                    <span>🎄 Christmas verses<br><small class="setting-help">Random games pick Christmas verses too. December's Daily is always one.</small></span>
+                    <span>🎄 Christmas verses<br><small class="setting-help">Random games pick Christmas verses too. The Daily is always one at Christmas.</small></span>
                     <label class="switch">
                         <input type="checkbox" id="christmas-verses" checked />
                         <span class="slider"></span>
@@ -284,6 +284,7 @@
                 <summary><span class="icon" aria-hidden="true">new_releases</span> What's New <span class="whats-new-hint">tap to show</span></summary>
                 <!-- Keep each feature to at most two lines on a phone screen. See CLAUDE.md. -->
                 <ul class="whats-new-list">
+                    <li><strong>Christmas:</strong> now ends on Christmas Day.</li>
                     <li><strong>Michael Event:</strong> write out the verse, March 30.</li>
                     <li><strong>Lent:</strong> 40 days of verses to Easter.</li>
                     <li><strong>Score:</strong> every game is now rated out of 100.</li>
