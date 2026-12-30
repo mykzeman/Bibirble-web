@@ -40,7 +40,7 @@ It opens full screen with its own icon and keeps working offline after the first
 	- `bible_sections.json` — World English Bible verses (the default)
 	- `bibles/` — the other 31 Bible versions, gzipped (`<id>.json.gz`); all built by bibirble's `tools/sort.py`
 	- `books.js` — book order, tidy book names, areas and authors
-	- `christmas.js` — the Christmas verses used all December
+	- `christmas.js` — the Christmas verses, December 1 to Christmas Day
 	- `data.js`
 	- `feedback.js` — the Feedback button and the desktop game downloads (menu, and Settings > Feedback and Desktop Game): itch.io for the main download, GitHub for preview builds; `FEEDBACK_FORM_URL` is the Google Form's link
 	- `game.js`
@@ -48,7 +48,7 @@ It opens full screen with its own icon and keeps working offline after the first
 	- `share.js` — the Share Bibirble button (menu, and Settings > Share and Testimony) and the testimony box: players write a testimony and send it with the game's link through their share sheet; it's only saved on their device; "Send It to Us" opens the testimony Google Form with it typed in, and `TESTIMONY_FORM_URL` is that form's prefill link
 	- `lent.js` — the 40 days of Lent: one verse a day from Ash Wednesday to Easter
 	- `michael.js` — the Michael Event: write out the verse from its reference, a colour for every word
-	- `season.js` — works out if it's Christmas month or Lent (and when Easter is), and turns on that look
+	- `season.js` — works out if it's Christmas or Lent (and when Easter is), and turns on that look
 	- `submit.js` — checks a guess and works out the score (`calcScore()`)
 	- `useful.js` — the "Useful verses only" pool
 	- `versions.js` — remembers the Bible version you pick in Settings
@@ -72,7 +72,7 @@ A colour guide pops up on your first game. The **?** button in the game opens it
 
 **Bible versions:** pick from 32 public-domain Bibles in Settings, like the World English Bible, King James Version, Douay-Rheims, Young's Literal Translation and the Septuagint. Only the picked version downloads. Bibles with the Deuterocanon/Apocrypha sort those books into Poetry & Wisdom (Wisdom, Sirach...), Small Stories (Tobit, Judith, Greek Esther), History (1 Esdras) and two new areas: **Prophet Alternatives** (Baruch, Letter of Jeremiah, Greek Daniel, Song of the Three, Susanna, Bel and the Dragon, 2 Esdras) and **Maccabees** (1-4 Maccabees). Some Bibles number most Psalms one lower (Psalm 23 is their Psalm 22). A seed (and the Daily) gives the same verse in every Bible that has it: seeds only pick World English Bible verses, then show them in your Bible. If your Bible doesn't have the puzzle's verse, a note under it says so: a Random game gives you another verse, and a Daily is played in the World English Bible so everyone's Daily is the same (`initGame()` in `scripts/data.js`). Sharing adds a link to bibirble.app, and a Random game's link (`?seed=42`) opens the same puzzle (`scripts/answer.js`, `scripts/game.js`). The number keys light up brown, tan or black as you find each digit.
 
-**Christmas month:** all through December the app gets a festive look, every Daily is a Christmas verse (Christmas Day is always Luke 2:11), and Random games use Christmas verses too while the "Christmas verses" switch in Settings is on.
+**Christmas:** from December 1 to Christmas Day the app gets a festive look, every Daily is a Christmas verse (Christmas Day is always Luke 2:11), and Random games use Christmas verses too while the "Christmas verses" switch in Settings is on. It ends on December 25 each year (in 2026 it ran to December 30) (`christmasLastDay()` in `scripts/season.js`).
 
 **The 40 days of Lent:** from Ash Wednesday to Easter Sunday the app turns deep red, like the blood of the Lamb, and the Dailies tell one story in order, from "to dust you shall return" (Genesis 3:19) to the empty tomb (Matthew 28:6). Sundays aren't counted in the 40 days, so they get a verse of hope, and the menu shows which day it is. Random games use Lent verses too while the "Lent verses" switch in Settings is on. Easter follows the Western church calendar (`scripts/season.js`, `scripts/lent.js`).
 
