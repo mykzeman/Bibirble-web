@@ -40,6 +40,8 @@ It opens full screen with its own icon and keeps working offline after the first
 	- `bible_sections.json` — World English Bible verses (the default)
 	- `bibles/` — the other 31 Bible versions, gzipped (`<id>.json.gz`); all built by bibirble's `tools/sort.py`
 	- `books.js` — book order, tidy book names, areas and authors
+	- `chapter.js` — the chapter reader: "Read the whole chapter" after a game opens the chapter the verse is from
+	- `chapter_extras.json` — the verses too short to be puzzles ("Jesus wept."), so the reader has whole chapters; built by bibirble's `tools/sort.py`
 	- `christmas.js` — the Christmas verses, December 1 to Christmas Day
 	- `data.js`
 	- `feedback.js` — the Feedback button and the desktop game downloads (menu, and Settings > Feedback and Desktop Game): itch.io for the main download, GitHub for preview builds; `FEEDBACK_FORM_URL` is the Google Form's link
@@ -66,7 +68,9 @@ Color meanings (applies to both the book and the numeric digits):
 - **Tan** — the book is NOT correct but is in the same area (see areas below; in hard mode, the same author), or the digit is in the verse but NOT in the right place.
 - **Brown** — the book is CORRECT or the digit is CORRECT and in the right place.
 
-**Score:** every game ends with a percentage. A first-try win is 100%, and every wrong guess costs 10%. Finding the verse's different numbers and its book early wins back up to 9%: each number counts once, even if it's in the reference twice, and tan counts half. Fewer guesses always scores more, and running out of guesses is 0% (`calcScore()` in `scripts/submit.js`). It shows in the end message, under the verse and in the share text.
+**Read the whole chapter:** when a game ends, a button opens the whole chapter the verse is from, in the same Bible version, with the verse in bold. R18 verses are left out unless R18 mode is on (`scripts/chapter.js`).
+
+**Score:** every game ends with a percentage. A first-try win is 100%, and every wrong guess costs 10%. Running out of guesses is 0% (`calcScore()` in `scripts/submit.js`). It shows in the end message, under the verse and in the share text.
 
 A colour guide pops up on your first game. The **?** button in the game opens it again. Once you finish the Daily, opening it again shows that day's verse.
 

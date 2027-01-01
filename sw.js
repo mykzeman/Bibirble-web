@@ -8,6 +8,8 @@ const SHELL = [
     'styles/styles.css',
     'scripts/answer.js',
     'scripts/books.js',
+    'scripts/chapter.js',
+    'scripts/chapter_extras.json',
     'scripts/christmas.js',
     'scripts/data.js',
     'scripts/feedback.js',

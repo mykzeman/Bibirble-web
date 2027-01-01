@@ -40,7 +40,7 @@ export function buildShareText(info = {}) {
         ? `Daily ${getLocalDateKey()}`
         : `Random (seed ${info.seed})`) + (info.version ? ` ${info.version}` : "") + ({ christmas: " 🎄", lent: " ✝️" }[info.season] || "");
 
-    return `Bibirble ${label} ${guesses}\n\n${lines.join("\n")}\n\nScore: ${calcScore()}%\nCould you beat this score?\n${shareLink(info)}`;
+    return `Bibirble ${label} ${guesses}\n\n${lines.join("\n")}\n\nScore: ${calcScore()}%\nCan you find this verse?\n${shareLink(info)}`;
 }
 
 // Shares the result: native share sheet on phones, clipboard otherwise, and

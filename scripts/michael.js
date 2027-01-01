@@ -10,6 +10,7 @@ import { bookName } from "./books.js";
 import { calcScore } from "./submit.js";
 import { EMOJI, SITE_URL } from "./answer.js";
 import { shareText } from "./share.js";
+import { openChapter } from "./chapter.js";
 
 const TRIES = 7;
 // The Bible keyboard: made for typing the Bible with two thumbs. The letters
@@ -102,9 +103,6 @@ let game = null; // { key, ref, date, version, reference, text, answer, guesses 
 
 const cluesOf = () => game.guesses.map(guess => scoreWords(guess, game.answer));
 const isRight = clues => clues.every(clue => clue === "right");
-// Each different word counts once, like the numbers in Bibirble.
-const michaelScore = () => calcScore(cluesOf().map((clues, g) =>
-    clues.map((clue, i) => ({ value: plainWord(game.guesses[g][i] || ""), clue }))));
 function isOver() {
     const all = cluesOf();
     return all.length >= TRIES || (all.length > 0 && isRight(all[all.length - 1]));
@@ -155,7 +153,8 @@ export async function openMichael(allowMature = false) {
         key, ref, version, text: item.text, answer: splitWords(item.text),
         date: `${year}-${["03-30", "03-31", "04-01", "04-02"][day - 1]}`,
         reference: `${bookName(item.book)} ${item.chapter}:${item.verse}`,
-        guesses: save ? save.guesses : []
+        guesses: save ? save.guesses : [],
+        bible: version.id === "web" ? web : own, item, allowMature // for the chapter reader
     };
     $("michael-day").textContent = `Michael Event ${day}/4`;
     $("michael-reference").textContent = `${game.reference} (${version.short})`;
@@ -185,12 +184,13 @@ function draw() {
     row.replaceChildren();
     $("michael-keys").classList.toggle("hidden", over);
     $("michael-share").classList.toggle("hidden", !over);
+    $("michael-chapter").classList.toggle("hidden", !over);
     $("michael-how").classList.toggle("hidden", game.guesses.length > 0);
     if (over) {
         const won = isRight(all[all.length - 1]);
         $("michael-result").textContent = won
-            ? `You wrote it! ${game.guesses.length}/${TRIES}. Score: ${michaelScore()}%`
-            : `Out of tries. Keep that one in your heart for next time! Score: ${michaelScore()}%`;
+            ? `You wrote it! ${game.guesses.length}/${TRIES}. Score: ${calcScore(all)}%`
+            : `Out of tries. Keep that one in your heart for next time! Score: ${calcScore(all)}%`;
         $("michael-answer").textContent = game.text;
         return;
     }
@@ -333,7 +333,7 @@ export function michaelShareText() {
     const rows = all.map(clues => clues.map(clue => EMOJI[clue]).join(""));
     const tries = isRight(all[all.length - 1]) ? all.length : "X";
     return `Bibirble Michael Event ${game.date} ${game.version.short} ${tries}/${TRIES}\n\n${rows.join("\n")}\n\n` +
-        `Score: ${michaelScore()}%\nCould you beat this score?\n${SITE_URL}`;
+        `Score: ${calcScore(all)}%\nCan you write out this verse?\n${SITE_URL}`;
 }
 
 buildKeyboard();
@@ -350,5 +350,7 @@ $("michael-input").addEventListener("keydown", event => {
     }
 });
 $("michael-submit").addEventListener("click", submit);
+$("michael-chapter").addEventListener("click", () =>
+    openChapter(game.bible, game.item, game.version, game.allowMature));
 $("michael-share").addEventListener("click", () => shareText(michaelShareText(), $("michael-status")));
 updateMichaelCard();

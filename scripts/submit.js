@@ -21,39 +21,20 @@ function getGameRows(rowIndex) {
     }
 }
 
-// The squares of every row played so far in a Daily or Random game.
+// The clues of every row played so far in a Daily or Random game.
 function playedRows() {
     return Array.from(document.querySelectorAll(".game-row"))
-        .map(row => Array.from(row.querySelectorAll(".choice, .text-ctrl")).map(cell => ({
-            value: cell.matches(".choice") ? "book" : cell.value, clue: cell.dataset.clue
-        })))
-        .filter(row => row.every(square => square.clue));
+        .map(row => Array.from(row.querySelectorAll(".choice, .text-ctrl")).map(cell => cell.dataset.clue))
+        .filter(clues => clues.every(Boolean));
 }
 
 // The score as a percentage: a first-try win is 100 and every wrong guess costs
-// 10. Finding the verse's different numbers (and its book) early wins back up to
-// 9: each one counts once, however often it's in the reference, and adds to
-// every wrong guess it was already found by (brown counts 1, tan a half). So a
-// win in fewer guesses always scores more. A game that isn't won (the last row
-// isn't all brown) scores 0. Must match ScorePercent() in
-// bibirble's GuessColor.h.
-// rows: one list of { value, clue } squares per row played. value is the number
-// guessed, "book" for the book, or the word in the Michael Event.
+// 10. A game that isn't won (the last row isn't all brown) scores 0. Must match
+// ScorePercent() in bibirble's GuessColor.h.
+// rows: one list of clues per row played.
 export function calcScore(rows = playedRows()) {
-    if (!rows.length || !rows[rows.length - 1].every(square => square.clue === "right")) return 0;
-    const wrongRows = rows.length - 1;
-    if (wrongRows === 0) return 100;
-    // Every different number (or word) in the answer: 2 once found, 1 if only tan.
-    const found = new Map(rows[wrongRows].map(square => [square.value, 0]));
-    let halves = 0;
-    for (const row of rows.slice(0, -1)) {
-        for (const { value, clue } of row) {
-            const points = clue === "right" ? 2 : clue === "close" ? 1 : 0;
-            if (points > (found.get(value) ?? 2)) found.set(value, points);
-        }
-        for (const points of found.values()) halves += points;
-    }
-    return 100 - 10 * wrongRows + Math.round(9 * halves / (2 * wrongRows * found.size));
+    if (!rows.length || !rows[rows.length - 1].every(clue => clue === "right")) return 0;
+    return 110 - 10 * rows.length;
 }
 
 export function setRow(currentStage, verse, options = {}) {
