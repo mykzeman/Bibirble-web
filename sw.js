@@ -1,6 +1,6 @@
 // Bibirble service worker: lets the installed app work offline.
 // Bump CACHE when shipping changes so players get the new files.
-const CACHE = 'bibirble-v34';
+const CACHE = 'bibirble-v35';
 const SHELL = [
     './',
     'index.html',

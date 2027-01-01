@@ -2,8 +2,8 @@
 // out the verse, one box per word, in 7 tries. Every word turns brown (right
 // word, right place), tan (in the verse, somewhere else) or black. It runs
 // March 30 to April 2, New Zealand time (michaelDay in season.js), and joins in
-// with Lent by wearing its look. The verse can be any verse in the Bible. The
-// rules must match bibirble's src/MichaelEvent.cpp.
+// with Lent by wearing its look. The verse can be any verse in the Bible, but
+// March 31 is always 1 Corinthians 13:13. The rules must match bibirble's src/MichaelEvent.cpp.
 import { loadVersion, stdKey, hashStringToInt, pickByKey } from "./data.js";
 import { findVersion, getSavedVersion } from "./versions.js";
 import { bookName } from "./books.js";
@@ -26,8 +26,15 @@ const STORAGE_KEY = "michaelEvent"; // today's guesses, so leaving doesn't lose 
 
 // Which verse a day of the event uses: any verse in the World English Bible,
 // long or short, the same for everyone. Mature (R18) verses only with R18 mode
-// on, like the other games. Returns its index in web.
+// on, like the other games. March 31 (day 2) is always 1 Corinthians 13:13,
+// from the love chapter. Returns its index in web.
+const LOVE_DAY = 2;
+const LOVE_VERSE = "1corinthians 13:13";
 export function pickMichaelVerse(web, year, day, allowMature) {
+    if (day === LOVE_DAY) {
+        const love = web.findIndex(v => stdKey(v) === LOVE_VERSE);
+        if (love !== -1) return love;
+    }
     const candidates = web.map((_, i) => i).filter(i => allowMature || !web[i].mature);
     return pickByKey(hashStringToInt(`michael ${year}-${day}`), candidates, web);
 }
@@ -179,8 +186,8 @@ function draw() {
     if (over) {
         const won = isRight(all[all.length - 1]);
         $("michael-result").textContent = won
-            ? `You wrote it! ${game.guesses.length}/${TRIES}. Score: ${calcScore(all.flat())}/100`
-            : `Out of tries. Keep that one in your heart for next time! Score: ${calcScore(all.flat())}/100`;
+            ? `You wrote it! ${game.guesses.length}/${TRIES}. Score: ${calcScore(all)}/100`
+            : `Out of tries. Keep that one in your heart for next time! Score: ${calcScore(all)}/100`;
         $("michael-answer").textContent = game.text;
         return;
     }
@@ -323,7 +330,7 @@ export function michaelShareText() {
     const rows = all.map(clues => clues.map(clue => EMOJI[clue]).join(""));
     const tries = isRight(all[all.length - 1]) ? all.length : "X";
     return `Bibirble Michael Event ${game.date} ${game.version.short} ${tries}/${TRIES}\n\n${rows.join("\n")}\n\n` +
-        `Score: ${calcScore(all.flat())}/100\nCould you beat this score?\n${SITE_URL}`;
+        `Score: ${calcScore(all)}/100\nCould you beat this score?\n${SITE_URL}`;
 }
 
 buildKeyboard();

@@ -21,14 +21,22 @@ function getGameRows(rowIndex) {
     }
 }
 
+// The clues of every row played so far in a Daily or Random game.
+function playedRows() {
+    return Array.from(document.querySelectorAll(".game-row"))
+        .map(row => Array.from(row.querySelectorAll(".choice, .text-ctrl")).map(cell => cell.dataset.clue))
+        .filter(clues => clues.every(Boolean));
+}
+
 // The score out of 100: every brown (right) square counts 1 and every tan
 // (close) one a half, divided by all the squares in the rows played. Rows
 // never played don't count, so a first-try win is 100. Rounded to a whole
-// number. Must match GameState::Score() in bibirble.
-export function calcScore(clues = Array.from(document.querySelectorAll(".game-row .choice, .game-row .text-ctrl"))
-    .map(cell => cell.dataset.clue)
-    .filter(Boolean)) {
-    if (!clues.length) return 0;
+// number. A game that isn't won (the last row isn't all brown) scores 0. Must
+// match ScoreOutOf100() in bibirble's GuessColor.h.
+// rows: one list of clues per row played.
+export function calcScore(rows = playedRows()) {
+    if (!rows.length || !rows[rows.length - 1].every(clue => clue === "right")) return 0;
+    const clues = rows.flat();
     const count = clue => clues.filter(c => c === clue).length;
     return Math.round(100 * (2 * count("right") + count("close")) / (2 * clues.length));
 }
