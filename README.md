@@ -66,7 +66,7 @@ Color meanings (applies to both the book and the numeric digits):
 - **Tan** — the book is NOT correct but is in the same area (see areas below; in hard mode, the same author), or the digit is in the verse but NOT in the right place.
 - **Brown** — the book is CORRECT or the digit is CORRECT and in the right place.
 
-**Score:** every game ends with a score out of 100: a first-try win is 100, and every wrong guess costs 10. Brown and tan squares in your wrong guesses win back up to 9, so fewer guesses always scores more. Running out of guesses is 0 (`calcScore()` in `scripts/submit.js`). It shows in the end message, under the verse and in the share text.
+**Score:** every game ends with a percentage. A first-try win is 100%, and every wrong guess costs 10%. Finding the verse's different numbers and its book early wins back up to 9%: each number counts once, even if it's in the reference twice, and tan counts half. Fewer guesses always scores more, and running out of guesses is 0% (`calcScore()` in `scripts/submit.js`). It shows in the end message, under the verse and in the share text.
 
 A colour guide pops up on your first game. The **?** button in the game opens it again. Once you finish the Daily, opening it again shows that day's verse.
 

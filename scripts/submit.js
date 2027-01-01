@@ -21,26 +21,39 @@ function getGameRows(rowIndex) {
     }
 }
 
-// The clues of every row played so far in a Daily or Random game.
+// The squares of every row played so far in a Daily or Random game.
 function playedRows() {
     return Array.from(document.querySelectorAll(".game-row"))
-        .map(row => Array.from(row.querySelectorAll(".choice, .text-ctrl")).map(cell => cell.dataset.clue))
-        .filter(clues => clues.every(Boolean));
+        .map(row => Array.from(row.querySelectorAll(".choice, .text-ctrl")).map(cell => ({
+            value: cell.matches(".choice") ? "book" : cell.value, clue: cell.dataset.clue
+        })))
+        .filter(row => row.every(square => square.clue));
 }
 
-// The score out of 100: a first-try win is 100 and every wrong guess costs 10.
-// The wrong guesses' squares win back up to 9 (brown counts 1, tan a half, out
-// of all their squares), so a win in fewer guesses always scores more. A game
-// that isn't won (the last row isn't all brown) scores 0. Must match
-// ScoreOutOf100() in bibirble's GuessColor.h.
-// rows: one list of clues per row played.
+// The score as a percentage: a first-try win is 100 and every wrong guess costs
+// 10. Finding the verse's different numbers (and its book) early wins back up to
+// 9: each one counts once, however often it's in the reference, and adds to
+// every wrong guess it was already found by (brown counts 1, tan a half). So a
+// win in fewer guesses always scores more. A game that isn't won (the last row
+// isn't all brown) scores 0. Must match ScorePercent() in
+// bibirble's GuessColor.h.
+// rows: one list of { value, clue } squares per row played. value is the number
+// guessed, "book" for the book, or the word in the Michael Event.
 export function calcScore(rows = playedRows()) {
-    if (!rows.length || !rows[rows.length - 1].every(clue => clue === "right")) return 0;
+    if (!rows.length || !rows[rows.length - 1].every(square => square.clue === "right")) return 0;
     const wrongRows = rows.length - 1;
     if (wrongRows === 0) return 100;
-    const clues = rows.slice(0, -1).flat();
-    const count = clue => clues.filter(c => c === clue).length;
-    return 100 - 10 * wrongRows + Math.round(9 * (2 * count("right") + count("close")) / (2 * clues.length));
+    // Every different number (or word) in the answer: 2 once found, 1 if only tan.
+    const found = new Map(rows[wrongRows].map(square => [square.value, 0]));
+    let halves = 0;
+    for (const row of rows.slice(0, -1)) {
+        for (const { value, clue } of row) {
+            const points = clue === "right" ? 2 : clue === "close" ? 1 : 0;
+            if (points > (found.get(value) ?? 2)) found.set(value, points);
+        }
+        for (const points of found.values()) halves += points;
+    }
+    return 100 - 10 * wrongRows + Math.round(9 * halves / (2 * wrongRows * found.size));
 }
 
 export function setRow(currentStage, verse, options = {}) {
@@ -198,10 +211,10 @@ export function setRow(currentStage, verse, options = {}) {
         const score = calcScore();
         if (correctCount === 5) {
             // Use setTimeout to allow UI to update colors before alert
-            setTimeout(() => alert(`You got it correct! Your score: ${score}/100`), 10);
+            setTimeout(() => alert(`You got it correct! Your score: ${score}%`), 10);
             return -1;
         } else if (currentStage + 1 >= 7) {
-            setTimeout(() => alert(`You ran out of guesses. The correct answer was ${bookName(verse.book)} ${verse.chapter}:${verse.verse}. Maybe you should read your Bible to reflect on what you got wrong!\n\nYour score: ${score}/100`), 10);
+            setTimeout(() => alert(`You ran out of guesses. The correct answer was ${bookName(verse.book)} ${verse.chapter}:${verse.verse}. Maybe you should read your Bible to reflect on what you got wrong!\n\nYour score: ${score}%`), 10);
             return -1;
         } else {
             return currentStage + 1;

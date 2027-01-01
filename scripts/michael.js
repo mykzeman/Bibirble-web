@@ -102,6 +102,9 @@ let game = null; // { key, ref, date, version, reference, text, answer, guesses 
 
 const cluesOf = () => game.guesses.map(guess => scoreWords(guess, game.answer));
 const isRight = clues => clues.every(clue => clue === "right");
+// Each different word counts once, like the numbers in Bibirble.
+const michaelScore = () => calcScore(cluesOf().map((clues, g) =>
+    clues.map((clue, i) => ({ value: plainWord(game.guesses[g][i] || ""), clue }))));
 function isOver() {
     const all = cluesOf();
     return all.length >= TRIES || (all.length > 0 && isRight(all[all.length - 1]));
@@ -186,8 +189,8 @@ function draw() {
     if (over) {
         const won = isRight(all[all.length - 1]);
         $("michael-result").textContent = won
-            ? `You wrote it! ${game.guesses.length}/${TRIES}. Score: ${calcScore(all)}/100`
-            : `Out of tries. Keep that one in your heart for next time! Score: ${calcScore(all)}/100`;
+            ? `You wrote it! ${game.guesses.length}/${TRIES}. Score: ${michaelScore()}%`
+            : `Out of tries. Keep that one in your heart for next time! Score: ${michaelScore()}%`;
         $("michael-answer").textContent = game.text;
         return;
     }
@@ -330,7 +333,7 @@ export function michaelShareText() {
     const rows = all.map(clues => clues.map(clue => EMOJI[clue]).join(""));
     const tries = isRight(all[all.length - 1]) ? all.length : "X";
     return `Bibirble Michael Event ${game.date} ${game.version.short} ${tries}/${TRIES}\n\n${rows.join("\n")}\n\n` +
-        `Score: ${calcScore(all)}/100\nCould you beat this score?\n${SITE_URL}`;
+        `Score: ${michaelScore()}%\nCould you beat this score?\n${SITE_URL}`;
 }
 
 buildKeyboard();

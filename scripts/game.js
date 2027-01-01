@@ -611,7 +611,7 @@ export function FinalSubmit() {
         updateTopBar();
         // Show post-game controls and the score between them
         const scoreEl = document.getElementById('score');
-        if (scoreEl) scoreEl.textContent = `Score: ${calcScore()}/100`;
+        if (scoreEl) scoreEl.textContent = `Score: ${calcScore()}%`;
         const postGame = document.getElementById('post-game-controls');
         if (postGame) postGame.classList.remove('hidden');
     }
