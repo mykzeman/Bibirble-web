@@ -2,14 +2,15 @@
 // out the verse, one box per word, in 7 tries. Every word turns brown (right
 // word, right place), tan (in the verse, somewhere else) or black. It runs
 // March 30 to April 2, New Zealand time (michaelDay in season.js), and joins in
-// with Lent by wearing its look. The verse can be any verse in the Bible. The
-// rules must match bibirble's src/MichaelEvent.cpp.
+// with Lent by wearing its look. The verse can be any verse in the Bible, but
+// March 31 is always from 1 Corinthians 13. The rules must match bibirble's src/MichaelEvent.cpp.
 import { loadVersion, stdKey, hashStringToInt, pickByKey } from "./data.js";
 import { findVersion, getSavedVersion } from "./versions.js";
 import { bookName } from "./books.js";
 import { calcScore } from "./submit.js";
 import { EMOJI, SITE_URL } from "./answer.js";
 import { shareText } from "./share.js";
+import { openChapter } from "./chapter.js";
 
 const TRIES = 7;
 // The Bible keyboard: made for typing the Bible with two thumbs. The letters
@@ -26,9 +27,16 @@ const STORAGE_KEY = "michaelEvent"; // today's guesses, so leaving doesn't lose 
 
 // Which verse a day of the event uses: any verse in the World English Bible,
 // long or short, the same for everyone. Mature (R18) verses only with R18 mode
-// on, like the other games. Returns its index in web.
+// on, like the other games. March 31 (day 2) is always a verse from
+// 1 Corinthians 13, the love chapter. Returns its index in web.
+const LOVE_DAY = 2;
+const LOVE_CHAPTER = "1corinthians 13:";
 export function pickMichaelVerse(web, year, day, allowMature) {
-    const candidates = web.map((_, i) => i).filter(i => allowMature || !web[i].mature);
+    let candidates = web.map((_, i) => i).filter(i => allowMature || !web[i].mature);
+    if (day === LOVE_DAY) {
+        const love = candidates.filter(i => (stdKey(web[i]) || "").startsWith(LOVE_CHAPTER));
+        if (love.length) candidates = love;
+    }
     return pickByKey(hashStringToInt(`michael ${year}-${day}`), candidates, web);
 }
 
@@ -145,7 +153,8 @@ export async function openMichael(allowMature = false) {
         key, ref, version, text: item.text, answer: splitWords(item.text),
         date: `${year}-${["03-30", "03-31", "04-01", "04-02"][day - 1]}`,
         reference: `${bookName(item.book)} ${item.chapter}:${item.verse}`,
-        guesses: save ? save.guesses : []
+        guesses: save ? save.guesses : [],
+        bible: version.id === "web" ? web : own, item, allowMature // for the chapter reader
     };
     $("michael-day").textContent = `Michael Event ${day}/4`;
     $("michael-reference").textContent = `${game.reference} (${version.short})`;
@@ -175,12 +184,13 @@ function draw() {
     row.replaceChildren();
     $("michael-keys").classList.toggle("hidden", over);
     $("michael-share").classList.toggle("hidden", !over);
+    $("michael-chapter").classList.toggle("hidden", !over);
     $("michael-how").classList.toggle("hidden", game.guesses.length > 0);
     if (over) {
         const won = isRight(all[all.length - 1]);
         $("michael-result").textContent = won
-            ? `You wrote it! ${game.guesses.length}/${TRIES}. Score: ${calcScore(all.flat())}/100`
-            : `Out of tries. Keep that one in your heart for next time! Score: ${calcScore(all.flat())}/100`;
+            ? `You wrote it! ${game.guesses.length}/${TRIES}. Score: ${calcScore(all)}%`
+            : `Out of tries. Keep that one in your heart for next time! Score: ${calcScore(all)}%`;
         $("michael-answer").textContent = game.text;
         return;
     }
@@ -323,7 +333,7 @@ export function michaelShareText() {
     const rows = all.map(clues => clues.map(clue => EMOJI[clue]).join(""));
     const tries = isRight(all[all.length - 1]) ? all.length : "X";
     return `Bibirble Michael Event ${game.date} ${game.version.short} ${tries}/${TRIES}\n\n${rows.join("\n")}\n\n` +
-        `Score: ${calcScore(all.flat())}/100\nCould you beat this score?\n${SITE_URL}`;
+        `Score: ${calcScore(all)}%\nCan you write out this verse?\n${SITE_URL}`;
 }
 
 buildKeyboard();
@@ -340,5 +350,7 @@ $("michael-input").addEventListener("keydown", event => {
     }
 });
 $("michael-submit").addEventListener("click", submit);
+$("michael-chapter").addEventListener("click", () =>
+    openChapter(game.bible, game.item, game.version, game.allowMature));
 $("michael-share").addEventListener("click", () => shareText(michaelShareText(), $("michael-status")));
 updateMichaelCard();

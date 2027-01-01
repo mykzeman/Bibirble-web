@@ -40,6 +40,8 @@ It opens full screen with its own icon and keeps working offline after the first
 	- `bible_sections.json` — World English Bible verses (the default)
 	- `bibles/` — the other 31 Bible versions, gzipped (`<id>.json.gz`); all built by bibirble's `tools/sort.py`
 	- `books.js` — book order, tidy book names, areas and authors
+	- `chapter.js` — the chapter reader: "Read the whole chapter" after a game opens the chapter the verse is from
+	- `chapter_extras.json` — the verses too short to be puzzles ("Jesus wept."), so the reader has whole chapters; built by bibirble's `tools/sort.py`
 	- `christmas.js` — the Christmas verses, December 1 to Christmas Day
 	- `data.js`
 	- `feedback.js` — the Feedback button and the desktop game downloads (menu, and Settings > Feedback and Desktop Game): itch.io for the main download, GitHub for preview builds; `FEEDBACK_FORM_URL` is the Google Form's link
@@ -66,7 +68,9 @@ Color meanings (applies to both the book and the numeric digits):
 - **Tan** — the book is NOT correct but is in the same area (see areas below; in hard mode, the same author), or the digit is in the verse but NOT in the right place.
 - **Brown** — the book is CORRECT or the digit is CORRECT and in the right place.
 
-**Score:** every game ends with a score out of 100: the brown squares plus half the tan squares, divided by all the squares you played (`calcScore()` in `scripts/submit.js`). A first-try win is 100. It shows in the end message, under the verse and in the share text.
+**Read the whole chapter:** when a game ends, a button opens the whole chapter the verse is from, in the same Bible version, with the verse in bold. R18 verses are left out unless R18 mode is on (`scripts/chapter.js`).
+
+**Score:** every game ends with a percentage. A first-try win is 100%, and every wrong guess costs 10%. Running out of guesses is 0% (`calcScore()` in `scripts/submit.js`). It shows in the end message, under the verse and in the share text.
 
 A colour guide pops up on your first game. The **?** button in the game opens it again. Once you finish the Daily, opening it again shows that day's verse.
 
@@ -76,7 +80,7 @@ A colour guide pops up on your first game. The **?** button in the game opens it
 
 **The 40 days of Lent:** from Ash Wednesday to Easter Sunday the app turns deep red, like the blood of the Lamb, and the Dailies tell one story in order, from "to dust you shall return" (Genesis 3:19) to the empty tomb (Matthew 28:6). Sundays aren't counted in the 40 days, so they get a verse of hope, and the menu shows which day it is. Random games use Lent verses too while the "Lent verses" switch in Settings is on. Easter follows the Western church calendar (`scripts/season.js`, `scripts/lent.js`).
 
-**The Michael Event:** from March 30 to April 2 (New Zealand time, the same moment for everyone) there's a second game on the menu: Bibirble in reverse. You're given the reference and write out the verse in 7 tries, one box per word. Every word turns brown (right word, right place), tan (in the verse, but somewhere else or its punctuation is off) or black, and brown words stay filled in. Punctuation counts, capitals don't. It has its own keyboard, the Bible keyboard: the letters are placed for the least thumb travel over the whole World English Bible, about 35% less than QWERTY, with the punctuation marks under them. It joins in with Lent: the app wears Lent's red. Each day has a new verse, and it can be any verse in the game, long or short; mature ones only come up in R18 mode (`scripts/michael.js`).
+**The Michael Event:** from March 30 to April 2 (New Zealand time, the same moment for everyone) there's a second game on the menu: Bibirble in reverse. You're given the reference and write out the verse in 7 tries, one box per word. Every word turns brown (right word, right place), tan (in the verse, but somewhere else or its punctuation is off) or black, and brown words stay filled in. Punctuation counts, capitals don't. It has its own keyboard, the Bible keyboard: the letters are placed for the least thumb travel over the whole World English Bible, about 35% less than QWERTY, with the punctuation marks under them. It joins in with Lent: the app wears Lent's red. Each day has a new verse, and it can be any verse in the game, long or short; mature ones only come up in R18 mode. March 31 is always a verse from 1 Corinthians 13 (`scripts/michael.js`).
 
 Areas and books referenced by the game:
 

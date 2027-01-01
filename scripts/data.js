@@ -1,3 +1,4 @@
+import { openChapter } from "./chapter.js";
 import { setRow } from './submit.js';
 import { USEFUL_VERSES } from "./useful.js";
 import { sortBooks, bookName, fillBookSelect } from "./books.js";
@@ -296,6 +297,11 @@ function updateReveal(verse, stage) {
        answer.id="answer";
        answer.textContent = `- ${bookName(verse.book)} ${verse.chapter}:${verse.verse}`;
     }
+}
+
+// Opens the chapter the game's verse is from. version: the Bible it's in.
+export function readChapter(idx, version, allowMature) {
+    if (bibleData[idx]) openChapter(bibleData, bibleData[idx], version, allowMature);
 }
 
 // Today's solved verse, saved so a finished Daily can show it again.

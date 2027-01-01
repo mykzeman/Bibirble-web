@@ -151,6 +151,7 @@
                 <p id="michael-answer"></p>
                 <div id="michael-input" class="word-row"></div>
                 <p id="michael-status" role="status"></p>
+                <button id="michael-chapter" class="mode-button hidden"><span class="icon" aria-hidden="true">menu_book</span> Read the whole chapter</button>
                 <button id="michael-share" class="mode-button hidden"><span class="icon" aria-hidden="true">share</span> Share</button>
             </div>
             <!-- The Bible keyboard: michael.js adds the letters -->
@@ -284,10 +285,12 @@
                 <summary><span class="icon" aria-hidden="true">new_releases</span> What's New <span class="whats-new-hint">tap to show</span></summary>
                 <!-- Keep each feature to at most two lines on a phone screen. See CLAUDE.md. -->
                 <ul class="whats-new-list">
+                    <li><strong>Read the chapter:</strong> a button after every game.</li>
                     <li><strong>Christmas:</strong> now ends on Christmas Day.</li>
-                    <li><strong>Michael Event:</strong> write out the verse, March 30.</li>
+                    <!-- A secret clue to the Michael Event: its name, then what you do -->
+                    <li><strong>March 30:</strong> Revelation 12:7, Habakkuk 2:2.</li>
                     <li><strong>Lent:</strong> 40 days of verses to Easter.</li>
-                    <li><strong>Score:</strong> every game is now rated out of 100.</li>
+                    <li><strong>Score:</strong> a percentage. Fewer guesses, higher score.</li>
                     <li><strong>Testimonies:</strong> send yours to us in a form.</li>
                     <li><strong>Share:</strong> send the game and your testimony.</li>
                     <li><strong>Missing verse?</strong> A note says if your Bible lacks it.</li>
@@ -334,11 +337,19 @@
             <button id="hard-mode-intro-ok" class="mode-button intro-ok"><span class="icon" aria-hidden="true">check</span> Got it!</button>
         </dialog>
 
+        <!-- The chapter reader: "Read the whole chapter" after a game (chapter.js) -->
+        <dialog id="chapter-dialog" class="intro-dialog" aria-labelledby="chapter-title">
+            <h2 id="chapter-title"></h2>
+            <div id="chapter-text" tabindex="0"></div>
+            <button id="chapter-close" class="mode-button"><span class="icon" aria-hidden="true">check</span> Close</button>
+        </dialog>
+
         <!-- Reveal Panel -->
         <div id="reveal-panel"></div>
         <!-- Shown when the puzzle's World English Bible verse isn't in the player's Bible -->
         <p id="version-notice" class="hidden" role="status"></p>
-        <div id="post-game-controls" class="hidden" style="display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;">
+        <div id="post-game-controls" class="hidden" style="display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px;">
+            <button id="btn-read-chapter" class="mode-button"><span class="icon" aria-hidden="true">menu_book</span> Read the whole chapter</button>
             <button id="btn-play-random" class="icon-button" aria-label="Play Random" title="Play Random"><span class="icon" aria-hidden="true">autorenew</span></button>
             <strong id="score"></strong>
             <button id="btn-view-seed" class="icon-button" aria-label="View / Set Seed" title="View / Set Seed"><span class="icon" aria-hidden="true">potted_plant</span></button>

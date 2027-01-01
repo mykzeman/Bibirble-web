@@ -1,4 +1,4 @@
-import { initGame, submitFromData, getLocalDateKey, getAnswer } from "./data.js";
+import { initGame, submitFromData, getLocalDateKey, getAnswer, readChapter } from "./data.js";
 import { share } from "./answer.js";
 import { calcScore } from "./submit.js";
 import { focusFirstWord, openMichael, updateMichaelCard } from "./michael.js";
@@ -496,6 +496,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnViewSeed = document.getElementById('btn-view-seed');
     const postGame = document.getElementById('post-game-controls');
 
+    const btnReadChapter = document.getElementById('btn-read-chapter');
+    if (btnReadChapter) {
+        btnReadChapter.addEventListener('click', () =>
+            readChapter(targetIndex, currentVersion, !!(r18Switch && r18Switch.checked)));
+    }
+
     function resetGameUI() {
         stage = 0;
         gameOver = false;
@@ -611,7 +617,7 @@ export function FinalSubmit() {
         updateTopBar();
         // Show post-game controls and the score between them
         const scoreEl = document.getElementById('score');
-        if (scoreEl) scoreEl.textContent = `Score: ${calcScore()}/100`;
+        if (scoreEl) scoreEl.textContent = `Score: ${calcScore()}%`;
         const postGame = document.getElementById('post-game-controls');
         if (postGame) postGame.classList.remove('hidden');
     }

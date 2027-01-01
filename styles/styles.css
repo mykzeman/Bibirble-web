@@ -595,6 +595,20 @@ body {
     margin: 0 auto;
 }
 
+/* The chapter reader: the text scrolls, the Close button stays put */
+#chapter-text {
+    max-height: calc(var(--vh, 1dvh) * 65);
+    overflow-y: auto;
+    margin-bottom: 14px;
+}
+#chapter-text .chapter-verse {
+    font-weight: 700;
+}
+#btn-read-chapter {
+    flex: 0 1 100%;
+    max-width: 320px;
+}
+
 /* Colour key: a sample square beside each colour's meaning */
 .intro-dialog ul.colour-key,
 .colour-key {
