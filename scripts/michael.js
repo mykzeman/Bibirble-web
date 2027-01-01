@@ -3,7 +3,7 @@
 // word, right place), tan (in the verse, somewhere else) or black. It runs
 // March 30 to April 2, New Zealand time (michaelDay in season.js), and joins in
 // with Lent by wearing its look. The verse can be any verse in the Bible, but
-// March 31 is always 1 Corinthians 13:13. The rules must match bibirble's src/MichaelEvent.cpp.
+// March 31 is always from 1 Corinthians 13. The rules must match bibirble's src/MichaelEvent.cpp.
 import { loadVersion, stdKey, hashStringToInt, pickByKey } from "./data.js";
 import { findVersion, getSavedVersion } from "./versions.js";
 import { bookName } from "./books.js";
@@ -27,16 +27,16 @@ const STORAGE_KEY = "michaelEvent"; // today's guesses, so leaving doesn't lose 
 
 // Which verse a day of the event uses: any verse in the World English Bible,
 // long or short, the same for everyone. Mature (R18) verses only with R18 mode
-// on, like the other games. March 31 (day 2) is always 1 Corinthians 13:13,
-// from the love chapter. Returns its index in web.
+// on, like the other games. March 31 (day 2) is always a verse from
+// 1 Corinthians 13, the love chapter. Returns its index in web.
 const LOVE_DAY = 2;
-const LOVE_VERSE = "1corinthians 13:13";
+const LOVE_CHAPTER = "1corinthians 13:";
 export function pickMichaelVerse(web, year, day, allowMature) {
+    let candidates = web.map((_, i) => i).filter(i => allowMature || !web[i].mature);
     if (day === LOVE_DAY) {
-        const love = web.findIndex(v => stdKey(v) === LOVE_VERSE);
-        if (love !== -1) return love;
+        const love = candidates.filter(i => (stdKey(web[i]) || "").startsWith(LOVE_CHAPTER));
+        if (love.length) candidates = love;
     }
-    const candidates = web.map((_, i) => i).filter(i => allowMature || !web[i].mature);
     return pickByKey(hashStringToInt(`michael ${year}-${day}`), candidates, web);
 }
 
