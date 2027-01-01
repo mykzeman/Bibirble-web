@@ -28,17 +28,19 @@ function playedRows() {
         .filter(clues => clues.every(Boolean));
 }
 
-// The score out of 100: every brown (right) square counts 1 and every tan
-// (close) one a half, divided by all the squares in the rows played. Rows
-// never played don't count, so a first-try win is 100. Rounded to a whole
-// number. A game that isn't won (the last row isn't all brown) scores 0. Must
-// match ScoreOutOf100() in bibirble's GuessColor.h.
+// The score out of 100: a first-try win is 100 and every wrong guess costs 10.
+// The wrong guesses' squares win back up to 9 (brown counts 1, tan a half, out
+// of all their squares), so a win in fewer guesses always scores more. A game
+// that isn't won (the last row isn't all brown) scores 0. Must match
+// ScoreOutOf100() in bibirble's GuessColor.h.
 // rows: one list of clues per row played.
 export function calcScore(rows = playedRows()) {
     if (!rows.length || !rows[rows.length - 1].every(clue => clue === "right")) return 0;
-    const clues = rows.flat();
+    const wrongRows = rows.length - 1;
+    if (wrongRows === 0) return 100;
+    const clues = rows.slice(0, -1).flat();
     const count = clue => clues.filter(c => c === clue).length;
-    return Math.round(100 * (2 * count("right") + count("close")) / (2 * clues.length));
+    return 100 - 10 * wrongRows + Math.round(9 * (2 * count("right") + count("close")) / (2 * clues.length));
 }
 
 export function setRow(currentStage, verse, options = {}) {
